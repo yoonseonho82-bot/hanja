@@ -191,4 +191,11 @@ r("header{padding-block:6px;flex-wrap:nowrap;gap:10px}","header{padding-block:6p
 # --- phone held sideways: glyph, meaning and stroke button all fit above the bottom bar
 s=s.replace("</style>","""@media(min-width:641px) and (max-height:520px){header{padding-block:4px}.pickset{margin:4px 0}.plate{position:sticky;top:4px;padding:10px}.plate svg#gl{max-width:clamp(100px,calc(100vh - 216px),280px)}.pi{position:absolute;inset:10px 14px auto;pointer-events:none}.plate .hun{font-size:28px;margin:6px 0 0}#pl{position:absolute;right:6px;top:34px;font-size:13px;border:0;padding:4px 8px;text-decoration:underline;text-underline-offset:4px}.mn{padding:8px 12px;font-size:17px}#study h3{margin-top:10px}.mv{padding:5px 0}}
 </style>""",1)
+
+# --- characters that only have pen-line stroke data rest in the brush-style font; pen lines appear only while the strokes are played
+T="""`<text x="512" y="830" font-size="880" text-anchor="middle" fill="#fff" class="hj">${h.c}</text>`"""
+r("<g>${h.n?Array.from({length:h.n},(_,i)=>shape(h,i,'#fff')).join(''):"+T+"}</g></svg>`;","<g>${h.n&&!h.k?Array.from({length:h.n},(_,i)=>shape(h,i,'#fff')).join(''):still(h)}</g></svg>`;")
+r("const glyph=h=>","const still=h=>"+T+";\nconst glyph=h=>")
+r("await new Promise(r=>setTimeout(r,130))}\n}","await new Promise(r=>setTimeout(r,130))}\n if(h.k){await new Promise(r=>setTimeout(r,900));if(me===run&&g.isConnected)g.innerHTML=still(h)}\n}")
+r("敎·靑은 ","일부 글자는 ")
 open('../site/index.html','w').write(s)

@@ -1,0 +1,8 @@
+// characters without brush-shape data: brush font at rest, pen lines while the strokes play, brush font again afterwards
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),S=require('./out.js');
+(async()=>{const srv=http.createServer((q,r)=>{const f=q.url==='/'?'index.html':q.url.slice(1).split('?')[0];try{const b=fs.readFileSync(__dirname+'/../pwa/'+f);r.setHeader('content-type',f.endsWith('json')?'application/json':f.endsWith('js')?'text/javascript':f.endsWith('html')?'text/html; charset=utf-8':'application/octet-stream');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(0);
+const b=await chromium.launch(),er=[];await Promise.all([['g8','敎'],['g8','靑'],['g8','學'],['g62','庭'],['g4','鬪'],['g2','鑽']].map(async([lv,c],k)=>{const p=await b.newPage({viewport:{width:390,height:760}});await p.addInitScript(([l,c])=>{localStorage.setItem('hanja-level',l);localStorage.setItem('hanja-pos-'+l,c)},[lv,c]);await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForSelector('.hun');
+const T=()=>p.$$eval('#gl > g:last-child text',x=>x.length),pen=c!=='學';if(await T()!==(pen?1:0))er.push(c+' rest');await p.evaluate(()=>document.fonts.ready);await p.locator('.plate').screenshot({path:S+'pen'+k+'.png'});
+await p.click('#pl');await p.waitForTimeout(900);if(await T())er.push(c+' playing');if(k===0)await p.locator('.plate').screenshot({path:S+'pen6.png'});
+if(pen)await p.waitForSelector('#gl > g:last-child text',{state:'attached',timeout:30000}).catch(()=>er.push(c+' after'));await p.close()}));
+console.log('PEN',er.length?er:'none');await b.close();srv.close()})()

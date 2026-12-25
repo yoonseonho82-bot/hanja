@@ -73,7 +73,7 @@ footer{padding-block:32px;margin-top:32px;border-top:1px solid var(--line)}foote
 <div class="row" style="margin:0 0 10px"><button id="ex">기록 내보내기</button><button id="im">기록 불러오기</button><input type="file" id="imf" accept=".txt,.json,text/plain,application/json" hidden></div><p id="bk" role="status"></p>
 <p id="off">모든 급수를 이 기기에 저장하는 중입니다. 잠시만 앱을 열어 두세요.</p>
 <p>배정한자와 훈음은 한국어문회 급수별 선정한자(<a href="https://github.com/rycont/hanja-grade-dataset">공개 정리본</a>)를 따랐습니다. 어원은 학설이 갈릴 수 있고, 암기법은 외우기 위해 지은 이야기입니다. 이 앱은 한국어문회와 관련이 없습니다.</p>
-<p>획순 자료: <a href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a>(<a href="licenses/ARPHICPL.TXT">Arphic Public License</a>), 敎·靑은 <a href="https://kanjivg.tagaini.net">KanjiVG</a>(© Ulrich Apel, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). 글꼴: <a href="licenses/OFL-plex.txt">IBM Plex Sans KR</a>와 <a href="licenses/OFL-serif.txt">Noto Serif KR</a>에서 필요한 글자만 뽑아 이름을 바꿔 썼습니다(SIL OFL).</p></footer>
+<p>획순 자료: <a href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a>(<a href="licenses/ARPHICPL.TXT">Arphic Public License</a>), 일부 글자는 <a href="https://kanjivg.tagaini.net">KanjiVG</a>(© Ulrich Apel, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). 글꼴: <a href="licenses/OFL-plex.txt">IBM Plex Sans KR</a>와 <a href="licenses/OFL-serif.txt">Noto Serif KR</a>에서 필요한 글자만 뽑아 이름을 바꿔 썼습니다(SIL OFL).</p></footer>
 <script>{
 const $=s=>document.querySelector(s),app=$('#app'),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const HAVE=['g8', 'g72', 'g7', 'g62', 'g6', 'g52', 'g5', 'g42', 'g4', 'g32', 'g3', 'g2'];
@@ -112,7 +112,8 @@ const PK=()=>'hanja-pos-'+L.id,seq=()=>rev||H.map(h=>h.c);
 
 const G='<g stroke="#ffffff70" stroke-width="4" fill="none"><path d="M6 6H1018V1018H6Z" stroke="#fff" stroke-width="8"/><path stroke-dasharray="18 18" d="M512 6V1018M6 512H1018"/></g>';
 const shape=(h,i,col,op=1)=>h.k?`<path transform="scale(9.394)" d="${h.k[i]}" fill="none" stroke="${col}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`:`<path transform="translate(0 900) scale(1 -1)" d="${h.g[i]}" fill="${col}" opacity="${op}"/>`;
-const glyph=h=>`<svg id="gl" viewBox="0 0 1024 1024" role="img" aria-label="${h.c}">${G}<g>${h.n?Array.from({length:h.n},(_,i)=>shape(h,i,'#fff')).join(''):`<text x="512" y="830" font-size="880" text-anchor="middle" fill="#fff" class="hj">${h.c}</text>`}</g></svg>`;
+const still=h=>`<text x="512" y="830" font-size="880" text-anchor="middle" fill="#fff" class="hj">${h.c}</text>`;
+const glyph=h=>`<svg id="gl" viewBox="0 0 1024 1024" role="img" aria-label="${h.c}">${G}<g>${h.n&&!h.k?Array.from({length:h.n},(_,i)=>shape(h,i,'#fff')).join(''):still(h)}</g></svg>`;
 let run=0;
 async function play(h){const me=++run,g=$('#gl')?.lastElementChild;if(!g)return;const all=Array.from({length:h.n},(_,i)=>shape(h,i,'#fff',.22)).join('');g.innerHTML=all;
  const slow=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -122,6 +123,7 @@ async function play(h){const me=++run,g=$('#gl')?.lastElementChild;if(!g)return;
   const p=h.k?g.lastElementChild:g.lastElementChild.firstElementChild,L=p.getTotalLength()+(h.k?0:200);p.style.strokeDasharray=L+' '+L*2;
   try{await p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:420,easing:'ease-out',fill:'both'}).finished}catch{return}
   if(me!==run)return;if(!h.k)g.lastElementChild.outerHTML=shape(h,i,'#fff');await new Promise(r=>setTimeout(r,130))}
+ if(h.k){await new Promise(r=>setTimeout(r,900));if(me===run&&g.isConnected)g.innerHTML=still(h)}
 }
 const words=h=>h.w.map(([w,r,m,ex,g,o])=>`<div class="w"><p><b class="hj">${w}</b><b>${r}</b> · ${m}</p><p class="s">${g}${o?` (${o}: 윗급수 한자)`:''}</p><p>${ex.replace('{}',`<b>${r}</b>`)}</p></div>`).join('');
 
