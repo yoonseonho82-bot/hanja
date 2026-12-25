@@ -1,0 +1,190 @@
+s=open('v1.html').read()
+def r(a,b,n=1):
+    global s
+    assert s.count(a)==n,(s.count(a),a[:70]); s=s.replace(a,b)
+def span(a,b,new):
+    global s
+    i=s.index(a);j=s.index(b,i);s=s[:i]+new+s[j:]
+r('<h1>급수한자 학습장 <span class="s">8급</span></h1>','<h1>급수한자 학습장</h1><select id="lv" aria-label="급수 고르기"></select>')
+r('.s{color','#lv{font-weight:700}.s{color')
+r('한국어문회 한자능력검정시험 8급 배정한자 50자를 익히는','한국어문회 한자능력검정시험 8급부터 배정한자를 급수별로 익히는')
+r('퀴즈와 50문항 모의시험을','퀴즈와 급수별 모의시험을')
+HAVE=[l for l in "g8 g72 g7 g62 g6 g52 g5 g42 g4 g32 g3 g2".split() if __import__("os").path.exists("../site/"+l+"-s.json")]
+r("const KEY='hanja-g8-v1',NEW","const HAVE="+repr(HAVE)+";\n"+"""const LV=[
+ {id:'g8',n:'8급',pass:35,ex:{read:24,mean:16,char:8,stroke:2}},
+ {id:'g72',n:'7급Ⅱ',pass:42,ex:{read:22,mean:20,char:10,anti:2,blank:2,def:2,stroke:2}},
+ {id:'g7',n:'7급',pass:49,ex:{read:32,mean:20,char:10,anti:2,blank:2,def:2,stroke:2}},
+ {id:'g62',n:'6급Ⅱ',wl:0,pass:56,ex:{read:32,mean:20,char:9,write:10,anti:2,blank:2,def:2,stroke:3}},
+ {id:'g6',n:'6급',wl:2,pass:63,ex:{read:33,mean:15,char:7,write:20,anti:3,blank:3,same:2,homo:2,def:2,stroke:3}},
+ {id:'g52',n:'5급Ⅱ',wl:3,pass:70,ex:{read:35,mean:15,char:8,write:20,anti:3,blank:4,same:3,homo:3,def:3,abbr:3,stroke:3}},
+ {id:'g5',n:'5급',wl:4,pass:70,ex:{read:35,mean:15,char:8,write:20,anti:3,blank:4,same:3,homo:3,def:3,abbr:3,stroke:3}},
+ {id:'g42',n:'4급Ⅱ',wl:5,pass:70,ex:{read:35,mean:15,char:7,write:20,anti:3,blank:5,rad:3,same:3,homo:3,def:3,abbr:3}},
+ {id:'g4',n:'4급',wl:6,pass:70,ex:{read:33,mean:15,char:9,write:20,anti:3,blank:5,rad:3,same:3,homo:3,def:3,abbr:3}},
+ {id:'g32',n:'3급Ⅱ',wl:7,pass:105,ex:{read:50,mean:18,char:9,write:30,anti:10,blank:10,rad:5,same:5,homo:5,def:5,abbr:3}},
+ {id:'g3',n:'3급',wl:8,pass:105,ex:{read:50,mean:18,char:9,write:30,anti:10,blank:10,rad:5,same:5,homo:5,def:5,abbr:3}},
+ {id:'g2',n:'2급',wl:10,pass:105,ex:{read:50,mean:18,char:9,write:30,anti:10,blank:10,rad:5,same:5,homo:5,def:5,abbr:3}}
+].filter(l=>HAVE.includes(l.id));
+const ANTI='大小 東西 南北 父母 兄弟 水火 日月 母子 父子 先後 敎學 男女 左右 前後 上下 天地 內外 出入 問答 老少 春秋 夏冬 手足 強弱 長短 高下 遠近 多少 古今 生死 朝夕 晝夜 分合 苦樂 心身 和戰 言行 善惡 勝敗 輕重 冷熱 賣買 主客 新舊 吉凶 因果 始終 去來 當落 有無 自他 黑白 利害 勞使 知行 曲直 海陸 物心 眞假 增減 加減 得失 單複 斷續 明暗 師弟 貧富 公私 攻防 攻守 授受 收支 往來 呼吸 陰陽 進退 官民 是非 賢愚 喜怒 離合 集散 興亡 安危 異同 與野 干滿 甘苦 乘降 昇降 損益 起伏 哀歡 哀樂 榮辱 緩急 寒暖 寒暑 禍福 虛實 玉石 尊卑 貴賤 親疏 縱橫 表裏 彼此 浮沈 盛衰 深淺 早晩 添削 淸濁 開閉 經緯 剛柔 乾坤 賞罰 存亡 存廢 取捨 愛憎 美醜 首尾 姉妹 祖孫 夫婦 矛盾 需給 伸縮 多寡 濃淡 優劣 君臣 雌雄'.split(' ');
+const SAME='道路 土地 海洋 言語 文章 樹木 身體 衣服 算數 計算 正直 根本 永遠 學習 圖畫 生活 出生 郡邑 堂室 家室 洞里 村里 分別 區分 區別 明白 平等 共同 會社 集合 會合 安全 平安 急速 光明 事業 作業 敎訓 題目 分班 等級 規則 法則 法典 思考 思念 競爭 練習 年歲 停止 終末 河川 家屋 家宅 住宅 歌曲 歌唱 兵士 兵卒 調和 變化 變改 寒冷 知識 約束 結束 養育 偉大 過去 過失 充足 種類 兒童 善良 災害 敗亡 敗北 技術 談話 說話 參加 選別 許可 明朗 陸地 情意 規格 首頭 監視 境界 經過 警戒 官吏 權勢 極端 起立 斷絶 單獨 端末 到達 擔任 導引 連絡 連續 連結 毛髮 訪問 保守 保護 報告 備具 悲哀 貧困 想念 狀態 設施 施設 聲音 素朴 純潔 繼承 承繼 試驗 申告 眼目 硏究 榮華 藝術 恩惠 議論 引導 認識 財貨 政治 製作 製造 造作 尊重 存在 增加 志意 至極 眞實 處所 請求 蓄積 貯蓄 侵犯 包容 豊足 賢良 協和 確固 希望 希願 聽聞 居住 恭敬 恒常 憤怒 怨恨 歡喜 憎惡 倉庫 戰鬪 皮革 逃亡 逃避 隆盛 溫暖 災禍 墳墓 疾病 疾患 憂愁 淸淨 書籍 崇高 飢餓 朋友 船舶 巨大 毁損 顔面 和睦 睦和 洗濯 寂靜 雇傭 購買 搬運 休憩 融和 艦艇';
+const ABBR=Object.fromEntries('國国 學学 萬万 數数 會会 來来 樂楽 藥薬 對対 圖図 讀読 發発 氣気 區区 號号 畫画 禮礼 醫医 體体 戰戦 團団 當当 獨独 勞労 變変 實実 兒児 惡悪 廣広 舊旧 觀観 關関 價価 鐵鉄 輕軽 爭争 賣売 擧挙 參参 傳伝 寫写 假仮 單単 斷断 檢検 經経 權権 擔担 黨党 燈灯 兩両 滿満 邊辺 佛仏 寶宝 狀状 聲声 續続 壓圧 餘余 榮栄 藝芸 圓円 爲為 應応 將将 濟済 蟲虫 總総 處処 虛虚 驗験 險険 營営 與与 豫予 雜雑 壯壮 點点 靜静 條条 證証 眞真 稱称 歡歓 覺覚 儉倹 龍竜 繼継 巖岩 轉転 錢銭 殘残 彈弾 據拠 鑛鉱 勸勧 歸帰 亂乱 辭辞 屬属 嚴厳 圍囲 隱隠 蓋盖 劍剣 徑径 館舘 鷄鶏 臺台 戀恋 靈霊 爐炉 樓楼 灣湾 拂払 釋釈 雙双 濕湿 讓譲 驛駅 譯訳 鹽塩 莊荘 藏蔵 淺浅 遷迁 觸触 齒歯 澤沢 廢廃 獻献 顯顕 縣県 螢蛍 懷懐 畢毕 龜亀 擇択 竊窃 獵猟 臟臓 贊賛 滯滞 峽峡 惱悩 腦脳 狹狭 膽胆 蠻蛮 壹壱 貳弐 纖繊'.split(' ').filter(x=>!'毕迁'.includes(x[1])).map(x=>[x[0],x[1]]));
+const KEY=id=>'hanja-'+id+'-v1',NEW""")
+r("let H=[],by={},st={c:{},x:[]}","let L=LV[0],H=[],ALL=[],by={},st={c:{},x:{}}")
+r("save2=()=>{};","save2=()=>{},attach=()=>{};")
+r("const clean=o=>","const got={},part=id=>({c:Object.fromEntries(Object.entries(st.c).filter(([k])=>by[k].lv===id)),x:st.x[id]||[]});\nconst put=(id,p)=>{Object.assign(st.c,p.c);st.x[id]=p.x};\nconst clean=(o,id)=>")
+r("if(by[k]&&v&&","if(by[k]?.lv===id&&v&&")
+r("const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}save2()};","const keep=id=>{try{localStorage.setItem(KEY(id),JSON.stringify(part(id)))}catch{}};\nconst save=id=>{keep(id);save2(id)};")
+r("w:o.w+(r===0?1:0)};save()}","w:o.w+(r===0?1:0)};save(by[c].lv)}")
+r("Array.from({length:h.s}","Array.from({length:h.n}",3)
+r("for(let i=0;i<h.s;i++)","for(let i=0;i<h.n;i++)");r("' / '+h.s+'획'","' / '+h.n+'획'")
+r("${h.d?'<p class=\"s\">이 글자는","${h.d===2?`<p class=\"s\">한국 자전에서는 ${h.s}획으로 셉니다. 획순 그림은 글자 모양이 조금 달라 ${h.n}획으로 나옵니다.</p>`:h.d?'<p class=\"s\">이 글자는")
+r(": 8급 밖 한자)",": 윗급수 한자)")
+r("<h2>8급 배정한자 50자</h2>","<h2>${L.n} 새 한자 ${H.length}자</h2>")
+r("${H.length}자 중 ${l}자를 익혔습니다.","${L.n} ${H.length}자 중 ${l}자를 익혔습니다.")
+r("const NOPIL=h=>!h.d&&h.s>2&&h.s<10","const NOPIL=h=>!h.d&&h.s>2&&h.s<13")
+r("const all=H.flatMap(x=>x.w)","const all=ALL.flatMap(x=>x.w)")
+r("pick(hun(h),H.map(hun))","pick(hun(h),ALL.map(hun))")
+r("pick(h.c,H.map(x=>x.c))","pick(h.c,ALL.map(x=>x.c))")
+r(" const i=Math.floor(Math.random()*h.s),z",""" const W=ALL.flatMap(x=>x.w),snd=x=>x.h.map(a=>a[1]);
+ if(k==='anti'||k==='same'){const p=mix(pairs(k))[w||0],i=Math.random()<.5?0:1,a=p[i],q=p[1-i];return{k,c:a,t:k==='anti'?'뜻이 반대되거나 짝이 되는 한자를 고르세요.':'뜻이 비슷한 한자를 고르세요.',a,q,o:pick(a,ALL.filter(x=>x.c!==q&&![...ANTI,...SAME.split(' ')].some(v=>v.includes(q)&&v.includes(x.c))).map(x=>x.c)),n:p+': '+[...p].map(c=>hun(by[c])).join(', ')}}
+ if(k==='abbr')return{k,c:h.c,t:'이 한자의 약자(간략하게 쓴 글자)를 고르세요.',a:ABBR[h.c],o:pick(ABBR[h.c],mix(ALL.filter(x=>ABBR[x.c])).map(x=>ABBR[x.c])),n:hun(h)+': '+h.c+' → '+ABBR[h.c]};
+ if(k==='rad')return{k,c:h.c,t:'이 한자의 부수를 고르세요.',a:h.r,o:pick(h.r,ALL.filter(x=>x.r!==h.c).map(x=>x.r)),n:hun(h)+'의 부수는 '+h.r+'입니다.'};
+ if(k==='homo'){const a=mix(ALL.filter(x=>x.c!==h.c&&snd(x).some(v=>snd(h).includes(v))&&hun(x)!==hun(h)))[0];return a?{k,c:h.c,t:'음은 같은데 뜻이 다른 한자를 고르세요.',a:a.c,o:pick(a.c,ALL.filter(x=>!snd(x).some(v=>snd(h).includes(v))).map(x=>x.c)),n:hun(h)+' – '+hun(a)}:make('mean',h)}
+ if(k==='blank'){w??=mix(h.w.filter(x=>x[0].indexOf(h.c)===x[0].lastIndexOf(h.c)))[0];return{k,c:h.c,t:'빈칸에 들어갈 한자를 고르세요.',a:h.c,w:w[0].replace(h.c,'( )'),r:w[1],e:w[2],o:pick(h.c,ALL.filter(x=>!snd(x).some(v=>snd(h).includes(v))).map(x=>x.c)),n:w[0]+' '+w[1]+': '+w[2]}}
+ if(k==='def'||k==='write'){w??=mix(h.w)[0];const g=W.filter(x=>x[1]!==w[1]&&x[2]!==w[2]&&x[0].length>1),g1=g.filter(x=>x[0].length===w[0].length),f=new Set(g1.map(x=>x[0])).size>2?g1:g.filter(x=>x[0].length>=Math.min(3,w[0].length)),near=mix(f.filter(x=>[...x[0]].some(c=>w[0].includes(c)))).slice(0,2);
+  return{k,c:h.c,t:k==='def'?'뜻에 맞는 한자어를 고르세요.':'굵은 낱말을 한자로 바르게 쓴 것을 고르세요.',a:w[0],r:w[1],e:k==='def'?w[2]:w[3],o:mix([...new Set([w[0],...near.map(x=>x[0]),...mix(f).map(x=>x[0])])].slice(0,4)),n:w[0]+' '+w[1]+': '+w[2]}}
+ const i=Math.floor(Math.random()*h.s),z""")
+r("const NOPIL","const pairs=k=>(k==='anti'?ANTI:SAME.split(' ')).filter(p=>p&&by[p[0]]&&by[p[1]]&&ALL.includes(by[p[0]])&&ALL.includes(by[p[1]]));\nconst NOPIL")
+r("const ask=q=>{const h=by[q.c];return ","const ask=q=>{const h=by[q.c];return q.k==='anti'||q.k==='same'?`<p class=\"ask\"><span class=\"hj\">${q.q}</span> ${hun(by[q.q])}</p>`:['homo','abbr','rad'].includes(q.k)?`<p class=\"ask\"><span class=\"hj\">${q.c}</span> ${hun(h)}</p>`:q.k==='blank'?`<p class=\"ask\"><span class=\"hj\">${q.w}</span> ${q.r}: ${q.e}</p>`:q.k==='def'?`<p class=\"ask\">${q.e}</p>`:q.k==='write'?`<p class=\"ask\">${q.e.replace('{}',`<b>${q.r}</b>`)}</p>`:")
+r("q.k==='char'?'hj ':''","['read','mean','stroke'].includes(q.k)?'':'hj '")
+r("char:'한자 고르기',stroke","char:'한자 고르기',write:'단어를 한자로',blank:'빈칸 채우기',same:'비슷한 뜻',anti:'반대자',rad:'부수',stroke")
+r("only?only.map(c=>by[c]):[...H]","only?only.map(c=>by[c]):[...H]")
+r(".slice(0,30).concat(H.slice(0,20)))",".slice(0,30).concat(mix(H).slice(0,20)))")
+r("ks=['read','mean','char'];","ks=['read','mean','char','write','blank'];")
+r("ks[i%3])","ks[i%5===4?0:(i-(i/5|0))%5])")
+span("function newExam()","function examV()","""function newExam(){const ex=L.ex,up=mix(H),low=mix(ALL.filter(h=>h.lv!==L.id)),seen=new Set();
+ const src=()=>{const a=mix(H),b=mix(ALL.filter(h=>h.lv!==L.id)),o=[];while(a.length||b.length){if(a.length)o.push(a.pop());if(b.length)o.push(b.pop())}return o};
+ const wq=(k,n)=>{const o=[];for(const h of [...src(),...src(),...src()]){if(o.length>=n)break;const w=mix(h.w).find(w=>!seen.has(w[0])&&!w[5]&&w[0].length>1&&(k!=='write'||[...w[0]].every(c=>LV.findIndex(l=>l.id===by[c]?.lv)<=L.wl))&&(k!=='blank'||w[0].split(h.c).length===2));if(w){seen.add(w[0]);o.push(make(k,h,w))}}return o};
+ const cs=src(),cq=(k,n)=>Array.from({length:n},()=>make(k,cs.pop()||mix(ALL)[0])),pq=(k,n)=>{const o=[];for(let t=0;o.length<n&&t<200;t++){const q=make(k);if(!o.some(x=>x.q===q.q||x.a===q.q))o.push(q)}return o};
+ const q=[];for(const [k,n] of Object.entries(ex))q.push(...(k==='anti'||k==='same'?pq(k,n):k==='stroke'?mix(H.filter(NOPIL)).slice(0,n).map(h=>make(k,h)):k==='abbr'?mix(ALL.filter(h=>ABBR[h.c])).slice(0,n).map(h=>make(k,h)):['mean','char','homo','rad'].includes(k)?cq(k,n):wq(k,n)));exam={done:false,q}}
+const XN={read:'독음',mean:'훈음',char:'훈음에 맞는 한자',write:'한자 쓰기',anti:'반대자',blank:'빈칸',same:'비슷한 뜻',homo:'같은 음',def:'뜻풀이',abbr:'약자',rad:'부수',stroke:'필순'};
+""")
+r("const l=st.x.slice(-5).reverse();","const l=(st.x[L.id]||[]).slice(-5).reverse(),N=Object.values(L.ex).reduce((a,b)=>a+b);")
+i=s.index("<h2>8급 모의시험</h2><p>독음 24");j=s.index("</p>",i)
+s=s[:i]+"<h2>${L.n} 모의시험</h2><p>${Object.entries(L.ex).map(([k,n])=>XN[k]+' '+n).join(', ')}으로 모두 ${N}문항입니다. ${L.pass}문항 이상 맞히면 합격입니다.${ALL.length>H.length?' 아래 급수 한자도 함께 나옵니다.':''} 연습용이라 모든 문제를 고르기로 바꾸었으며, 문항 구성은 시험 전에 한국어문회 공고로 확인하세요."+s[j:]
+r("<h2>8급 모의시험</h2>","<h2>${L.n} 모의시험</h2>")
+r("/ 50 · ${e.s>=35?","/ ${N} · ${e.s>=L.pass?")
+r("${s>=35?","${s>=L.pass?");r("</span> / 50</p>","</span> / ${Q.length}</p>")
+r("n()<50?`답안 내기 (${50-n()}문항","n()<Q.length?`답안 내기 (${Q.length-n()}문항")
+r("st.x.push({t:Date.now(),s:Q.filter(q=>q.p===q.a).length});bad.forEach(c=>mark(c,0));save();","(st.x[L.id]??=[]).push({t:Date.now(),s:Q.filter(q=>q.p===q.a).length});bad.forEach(c=>mark(c,0));save(L.id);")
+span(" const ref=db.collection","async function boot",""" const S={};
+ attach=lv=>{if(S[lv])return;const o=S[lv]={ready:false,busy:false,again:false,last:''},ref=db.collection('data/users/'+id).doc(lv);
+  o.push=async()=>{if(!o.ready)return;if(o.busy){o.again=true;return}const j=JSON.stringify(part(lv));if(j===o.last)return;o.busy=true;try{await ref.set(JSON.parse(j));o.last=j;$('#sync').textContent='학습 기록이 계정에 저장되어 다른 기기에서도 이어집니다.'}catch{$('#sync').textContent='계정에 저장하지 못했습니다. 기록은 이 브라우저에 남아 있습니다.'}o.busy=false;if(o.again){o.again=false;o.push()}};
+  ref.onSnapshot(s=>{if(s.metadata?.fromCache)return;const old=JSON.stringify(part(lv));if(s.exists)put(lv,merge(part(lv),clean(s.data(),lv)));o.ready=true;const p=part(lv);
+   if(JSON.stringify(p)!==old){keep(lv);if(lv===L.id&&(view==='list'||(view==='study'&&!open&&!free))){if(view==='study')next();draw()}}
+   if(Object.keys(p.c).length||p.x.length)save2(lv)},()=>{$('#sync').textContent='계정 기록을 불러오지 못했습니다. 기록은 이 브라우저에 저장됩니다.'})};
+ save2=lv=>{const o=S[lv];if(!o)return;clearTimeout(o.timer);o.timer=setTimeout(o.push,1200)};
+ Object.keys(got).forEach(attach);
+}
+const strokes={};
+async function level(id){
+ const i=Math.max(0,LV.findIndex(l=>l.id===id)),need=LV.slice(0,i+1);
+ await Promise.all(need.filter(l=>!got[l.id]).map(async l=>{const r=await fetch(l.id+'.json');if(!r.ok)throw 0;const a=await r.json();for(const h of a){h.lv=l.id;by[h.c]=h}let o;try{o=JSON.parse(localStorage.getItem(KEY(l.id)))}catch{}put(l.id,clean(o,l.id));got[l.id]=a;attach(l.id)}));
+ if(!strokes[LV[i].id]){const r=await fetch(LV[i].id+'-s.json');if(!r.ok)throw 0;for(const h of await r.json())Object.assign(by[h.c],h);strokes[LV[i].id]=1}
+ L=LV[i];H=got[L.id];ALL=need.flatMap(l=>got[l.id]);$('#lv').value=L.id;try{localStorage.setItem('hanja-level',L.id)}catch{}
+}
+""")
+span("async function boot"," addEventListener('hashchange'","""async function boot(d){
+ const ok=d&&d.v===2;let want='g8';try{want=localStorage.getItem('hanja-level')||want}catch{}if(ok)want=d.lv;
+ $('#lv').innerHTML=LV.map(l=>`<option value="${l.id}">${l.n}</option>`).join('');
+ try{await level(want)}catch{app.innerHTML='<h2>한자 자료를 불러오지 못했습니다</h2><button class="p" id="rt">다시 불러오기</button>';$('#rt').onclick=()=>boot(d);return}
+ $('#lv').onchange=async e=>{const v=e.target.value;e.target.disabled=true;try{await level(v);quiz=exam=cur=null;open=free=false;draw()}catch{e.target.value=L.id;$('#sync').textContent='그 급수의 자료를 불러오지 못했습니다. 다시 골라 주세요.'}e.target.disabled=false};
+ const okq=q=>q?.q?.every?.(x=>by[x.c]);if(ok){if(okq(d.quiz))quiz=d.quiz;if(okq(d.exam))exam=d.exam;mode=KIND[d.mode]?d.mode:'mix';if(by[d.cur]){cur=d.cur;open=!!d.open;free=!!d.free}}
+""")
+r("${Object.entries(KIND).map(","${Object.entries(KIND).filter(([k])=>!['same','anti'].includes(k)||pairs(k).length>7).map(")
+r("quiz=exam=cur=null;","quiz=exam=cur=null;mode='mix';")
+r('stroke-linejoin="round" opacity="${op}"/>`','stroke-linejoin="round" opacity="${op}"/>`')
+r("${Array.from({length:h.n},(_,i)=>shape(h,i,'#fff')).join('')}</g></svg>","${h.n?Array.from({length:h.n},(_,i)=>shape(h,i,'#fff')).join(''):`<text x=\"512\" y=\"830\" font-size=\"880\" text-anchor=\"middle\" fill=\"#fff\" class=\"hj\">${h.c}</text>`}</g></svg>")
+r('<button id="pl">','<button id="pl" ${h.n?\'\':\'hidden\'}>')
+r("${h.d===2?","${h.d===3?'<p class=\"s\">이 글자는 획순 자료가 없어 활자로 보여 줍니다.</p>':h.d===2?")
+r("function make(k,h,w){","function make(k,h,w){\n if(!w&&['read','blank','def','write'].includes(k)){const g=h.w.filter(x=>x[0].length>1&&(k!=='blank'||x[0].split(h.c).length===2));if(!g.length)k='mean';else w=mix(g)[0]}")
+r("({v:1,quiz","({v:2,lv:L.id,quiz")
+r("const L=p.getTotalLength","const L=p.getTotalLength") if "const L=p.getTotalLength" in s else None
+
+# --- study = browse every character with the explanation always shown, swipe / arrows to move
+def cut(a,b,new):
+    global s
+    i=s.index(a);j=s.index(b,i);s=s[:i]+new+s[j:]
+cut("const queue=()=>","\nconst G=","""const due=()=>{const t=day();return H.filter(h=>st.c[h.c]&&st.c[h.c].d<=t).sort((a,b)=>st.c[a.c].d-st.c[b.c].d||st.c[a.c].t-st.c[b.c].t).map(h=>h.c)};
+const PK=()=>'hanja-pos-'+L.id,seq=()=>rev||H.map(h=>h.c);
+""")
+cut("\nfunction study(){","function list(){","""
+function study(){
+ if(!cur||by[cur]?.lv!==L.id){let p;try{p=localStorage.getItem(PK())}catch{}cur=by[p]?.lv===L.id?p:H[0].c}
+ if(rev&&!rev.includes(cur))rev=null;
+ const h=by[cur],S=seq(),i=S.indexOf(cur),d=due().length;if(!rev)try{localStorage.setItem(PK(),cur)}catch{}
+ app.innerHTML=`<div class="row pickset"><button data-set="all" aria-pressed="${!rev}">전체 ${H.length}자</button><button data-set="due" aria-pressed="${!!rev}" ${d||rev?'':'disabled'}>복습할 글자 ${d}자</button></div>
+ <div id="study"><div class="plate"><div class="row"><span>부수 <span class="hj">${h.r}</span></span><span id="sn">${h.s}획</span></div>${glyph(h)}<div class="row" style="justify-content:center;margin-top:8px"><button id="pl" ${h.n?'':'hidden'}>획순 보기</button></div></div>
+ <div><p class="hun">${hun(h)}</p><p class="mn">${h.m}</p>
+ <h3>시험에 나올 만한 단어</h3>${words(h)}
+ <h3>어원 · ${h.t}${h.q?' <span class="s">(다른 학설 있음)</span>':''}</h3><p>${h.o}</p>
+ <h3>헷갈리는 글자</h3><p>${h.x}</p>${h.d===3?'<p class="s">이 글자는 획순 자료가 없어 활자로 보여 줍니다.</p>':h.d===2?`<p class="s">한국 자전에서는 ${h.s}획으로 셉니다. 획순 그림은 글자 모양이 조금 달라 ${h.n}획으로 나옵니다.</p>`:h.d?'<p class="s">이 글자는 획순 자료마다 순서가 조금 다릅니다. 시험 준비에는 교재의 필순을 확인하세요.</p>':''}
+ <h3>얼마나 외웠나요?</h3><div class="rate"><button data-r="0">몰랐어요<small class="s">오늘 복습</small></button><button data-r="1">헷갈려요<small class="s">내일 복습</small></button><button data-r="2">알아요<small class="s">${GAP[Math.min(6,(st.c[h.c]?.b||0)+1)]}일 뒤 복습</small></button></div></div></div>
+ <div class="mv"><button id="pv" ${i?'':'disabled'}>‹ 이전</button><span id="ps">${i+1} / ${S.length}</span><button id="nx2" class="p" ${i<S.length-1?'':'disabled'}>다음 ›</button></div>`;
+ $('#pl').onclick=()=>play(h);$('#pv').onclick=()=>go(-1);$('#nx2').onclick=()=>go(1);
+ app.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.set==='due';if(v===!!rev)return;rev=v?due():null;cur=rev?rev[0]:null;draw();scrollTo(0,0)});
+ app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{mark(h.c,+b.dataset.r);if(!go(1))draw()});
+}
+function go(n){const S=seq(),c=S[S.indexOf(cur)+n];if(!c)return false;cur=c;draw();scrollTo(0,0);
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#study').animate([{transform:`translateX(${n*48}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:170,easing:'ease-out'});return true}
+{let t=null;app.addEventListener('touchstart',e=>{t=view==='study'&&e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+ app.addEventListener('touchend',e=>{if(!t)return;const x=e.changedTouches[0].clientX-t[0],y=e.changedTouches[0].clientY-t[1];t=null;if(Math.abs(x)>50&&Math.abs(x)>1.5*Math.abs(y))go(x<0?1:-1)},{passive:true});
+ app.addEventListener('touchcancel',()=>t=null);
+ addEventListener('keydown',e=>{if(view==='study'&&!e.target.closest('select')&&!e.altKey&&!e.ctrlKey&&!e.metaKey){if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)}})}
+""")
+r("cur=null,open=false,free=false,quiz","cur=null,rev=null,quiz")
+r("cur=b.dataset.c;free=open=true;location.hash='study'","cur=b.dataset.c;rev=null;location.hash='study'")
+r("if(view!=='study'&&free){free=false;cur=null}","")
+r("(view==='list'||(view==='study'&&!open&&!free))){if(view==='study')next();draw()}","view==='list')draw()")
+r("quiz=exam=cur=null;mode='mix';open=free=false;","quiz=exam=cur=rev=null;mode='mix';")
+r("{cur=d.cur;open=!!d.open;free=!!d.free}","cur=d.cur")
+r("mode,cur,open,free}","mode,cur}")
+r("틀린 글자는 오늘 복습에 다시 나옵니다:","틀린 글자는 공부의 '복습할 글자'에 모입니다:")
+r("<p>틀린 글자는 오늘 복습에 다시 나옵니다.</p>","<p>틀린 글자는 공부의 '복습할 글자'에 모입니다.</p>")
+r("footer{padding-block",""".pickset{margin:10px 0}.pickset button{min-height:40px;padding:4px 14px;font-size:15px}.pickset [aria-pressed=true]{border:2px solid var(--ink);font-weight:700}
+#study{touch-action:pan-y}
+.mv{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}.mv span{min-width:76px;text-align:center;font-variant-numeric:tabular-nums}
+footer{padding-block""")
+r(".plate svg{max-width:270px}",".plate{padding:12px 14px}.plate svg{max-width:190px}")
+
+# --- compact phone layout + full screen
+r("""<div class="plate"><div class="row"><span>부수 <span class="hj">${h.r}</span></span><span id="sn">${h.s}획</span></div>${glyph(h)}<div class="row" style="justify-content:center;margin-top:8px"><button id="pl" ${h.n?'':'hidden'}>획순 보기</button></div></div>
+ <div><p class="hun">${hun(h)}</p><p class="mn">""","""<div class="plate">${glyph(h)}<div class="pi"><p class="hun">${h.h.map(a=>a.join(' ')).join('<br>')}</p><p>부수 <span class="hj">${h.r}</span> · <span id="sn">${h.s}획</span></p><button id="pl" ${h.n?'':'hidden'}>획순 보기</button></div></div>
+ <div><p class="mn">""")
+r("전체 ${H.length}자</button>","모든 글자 ${H.length}</button>")
+r("복습할 글자 ${d}자</button></div>","""복습 ${d}</button>${document.fullscreenEnabled?`<button id="fs">${document.fullscreenElement?'원래 크기':'크게 보기'}</button>`:''}</div>""")
+r("$('#pl').onclick=()=>play(h);","$('#pl').onclick=()=>play(h);if($('#fs'))$('#fs').onclick=async e=>{const b=e.currentTarget;try{await(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'}))}catch{b.textContent='이 화면에서는 안 됩니다'}};")
+r("addEventListener('hashchange',route);","addEventListener('hashchange',route);document.addEventListener('fullscreenchange',()=>{const b=$('#fs');if(b)b.textContent=document.fullscreenElement?'원래 크기':'크게 보기'});")
+r("공부의 '복습할 글자'에","공부의 '복습'에",2)
+r(".plate svg{display:block;width:100%;max-width:400px;",".plate svg{display:block;width:100%;max-width:clamp(180px,calc(100vh - 360px),400px);")
+r(".pickset{margin:10px 0}",".pickset{margin:10px 0}#fs{margin-left:auto}.pi{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:12px}.pi p{margin:0}.pi .hun{flex:1 0 100%}")
+i=s.index("@media(max-width:640px){");j=s.index("\n",i)
+s=s[:i]+"""@media(max-width:640px){header{padding-block:6px;flex-wrap:nowrap;gap:10px}h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}nav{order:-1;flex:1;gap:0}nav a{flex:1 0 auto;text-align:center;padding:9px 3px;font-size:15px}#lv{flex:none;min-height:40px;padding:4px 6px}
+#study{grid-template-columns:minmax(0,1fr)}.pickset{margin:4px 0 8px;gap:6px}.pickset button{padding:4px 10px;font-size:14px}
+.plate{position:static;margin-bottom:10px;padding:10px;display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:14px;align-items:center}.pi{margin:0;display:block}.pi .hun{font-size:27px;line-height:1.2}.pi p{margin-bottom:6px}
+.mn{padding:10px 12px;font-size:17px;line-height:1.5;margin-bottom:0}#study h3{margin-top:12px}.w{padding:8px 0}
+.mv{padding:7px 0 calc(7px + env(safe-area-inset-bottom))}}"""+s[j:]
+
+# --- centred glyph, meaning right below it; full-screen icon in the header; review buttons only when there is something to review
+r("""${glyph(h)}<div class="pi"><p class="hun">${h.h.map(a=>a.join(' ')).join('<br>')}</p><p>부수 <span class="hj">${h.r}</span> · <span id="sn">${h.s}획</span></p><button id="pl" ${h.n?'':'hidden'}>획순 보기</button></div>""","""<div class="pi"><span>부수 <span class="hj">${h.r}</span></span><span id="sn">${h.s}획</span></div>${glyph(h)}<p class="hun">${hun(h)}</p><button id="pl" ${h.n?'':'hidden'}>획순 보기</button>""")
+i=s.index("${document.fullscreenEnabled?`<button");j=s.index("</div>",i);s=s[:i]+s[j:]
+r("""<div class="row pickset">""","""<div class="row pickset" ${d||rev?'':'hidden'}>""")
+i=s.index("if($('#fs'))$('#fs').onclick");j=s.index("$('#pv').onclick",i);s=s[:i]+s[j:]
+r("""document.addEventListener('fullscreenchange',()=>{const b=$('#fs');if(b)b.textContent=document.fullscreenElement?'원래 크기':'크게 보기'});""","""$('#fs').hidden=!document.fullscreenEnabled;$('#fs').onclick=async()=>{try{await(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'}))}catch{$('#fs').hidden=true}};
+ document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement,b=$('#fs');b.title=f?'원래 크기':'크게 보기';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',f)});""")
+r("</nav></header>","""</nav><button id="fs" title="크게 보기" aria-label="크게 보기" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></header>""")
+r("#fs{margin-left:auto}.pi{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:12px}.pi p{margin:0}.pi .hun{flex:1 0 100%}","#fs{padding:0;width:44px;display:grid;place-items:center}#fs[aria-pressed=true]{background:var(--ink);color:var(--bg)}.pi{display:flex;justify-content:space-between}.plate{text-align:center}.plate .hun{margin:10px 0}.plate svg#gl{cursor:pointer}")
+r("$('#pl').onclick=()=>play(h);","$('#pl').onclick=()=>play(h);if(h.n)$('#gl').onclick=()=>play(h);")
+i=s.index(".plate{position:static;margin-bottom:10px;padding:10px;display:grid");j=s.index("\n",i)
+s=s[:i]+""".plate{position:relative;top:auto;margin:6px 0 10px;padding:12px}.plate svg#gl{max-width:clamp(130px,calc(100vh - 478px),min(232px,calc(100vw - 170px)))}.pi{position:absolute;inset:12px 14px auto;pointer-events:none;font-size:15px}.plate .hun{font-size:34px;line-height:1.15;margin:8px 0 0}#pl{position:absolute;right:6px;top:36px;font-size:13px;min-height:44px;padding:4px 8px;border:0;text-decoration:underline;text-underline-offset:4px}#fs{width:40px;min-height:40px;flex:none}"""+s[j:]
+r("header{padding-block:6px;flex-wrap:nowrap;gap:10px}","header{padding-block:6px;flex-wrap:nowrap;gap:6px}")
+open('../site/index.html','w').write(s)

@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),fs=require('fs'),R=__dirname+'/../';
+(async()=>{const f=fs.readFileSync(R+'pwa/fonts/serif-600.woff2').toString('base64'),b=await chromium.launch();
+await Promise.all([['icon-192',192,.72],['icon-512',512,.72],['icon-180',180,.72],['icon-mask',512,.56]].map(async([n,s,k])=>{const p=await b.newPage({viewport:{width:s,height:s}}),q=s*k,o=(s-q)/2,l=Math.max(1.5,s/110);
+await p.setContent(`<style>@font-face{font-family:H;src:url(data:font/woff2;base64,${f})}body{margin:0;background:#c4281c}svg{display:block}</style><svg width="${s}" height="${s}"><g fill="none" stroke="#fff" stroke-width="${l}"><rect x="${o}" y="${o}" width="${q}" height="${q}"/><path opacity=".45" stroke-dasharray="${s/40}" d="M${s/2} ${o}v${q}M${o} ${s/2}h${q}"/></g><text x="${s/2}" y="${s/2}" dy=".36em" text-anchor="middle" font-family="H" font-size="${q*.9}" fill="#fff">字</text></svg>`);
+await p.evaluate(()=>document.fonts.load('40px H','字').then(()=>document.fonts.ready));await p.screenshot({path:R+'pwa/'+n+'.png'})}));await b.close()})();

@@ -1,0 +1,5 @@
+/vendor/*
+!/vendor/fonts/
+/vendor/fonts/*.ttf
+/pwa/
+__pycache__/

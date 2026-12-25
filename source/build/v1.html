@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>급수한자 학습장</title>
+<meta name="claude:search" content="한국어문회 한자능력검정시험 8급 배정한자 50자를 익히는 학습 앱입니다. 한자 카드로 어원, 암기법, 한자어와 획순을 보고 간격 반복으로 복습하며, 퀴즈와 50문항 모의시험을 풉니다. 붉은 습자 칸에 큰 흰 글자가 놓인 화면입니다. 한자 급수시험, 한자 카드, 플래시카드, 단어장.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151211);--ink:light-dark(#1b1614,#f4eeea);--soft:light-dark(#6a5f5a,#b5a8a1);--line:light-dark(#ddd5d0,#3b3330);--red:light-dark(#c4281c,#a92318);--redt:light-dark(#b32015,#ff8f80);--tint:light-dark(#fbeae7,#33201c);--ok:light-dark(#1d5fa8,#8fc1f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.hj{font-family:"Noto Serif KR","Nanum Myeongjo",Batang,serif;font-weight:600}
+header,main,footer{max-width:1120px;margin:auto;padding-inline:max(16px,3vw)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;padding-block:12px}
+h1{font-size:20px;margin:0;flex:1 0 auto}
+nav{display:flex;gap:2px}
+nav a{padding:10px 12px;min-height:44px;color:var(--soft);text-decoration:none;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);font-weight:700;border-color:var(--red)}
+h2{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:20px 0 8px}
+h3{font-size:16px;margin:22px 0 4px}p{margin:0 0 10px}
+button,select{font:inherit;color:inherit;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+button.p{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.s{color:var(--soft);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#study{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 36px;align-items:start}
+.plate{background:var(--red);color:#fff;padding:18px;border-radius:8px;position:sticky;top:12px}
+.plate svg{display:block;width:100%;max-width:400px;margin:auto}
+.plate .row{justify-content:space-between;font-size:14px}
+.plate button{background:transparent;border-color:#ffffff90;color:#fff}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 6px;color:var(--soft)}
+.hun{font-size:clamp(30px,6vw,42px);line-height:1.15;font-weight:700;margin:2px 0 8px}
+.mn{background:var(--tint);padding:14px 16px;border-radius:8px;font-size:18px;font-weight:500}
+.w{border-top:1px solid var(--line);padding:12px 0}
+.w b.hj{font-size:26px;margin-right:10px}.w p{margin:2px 0}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.rate button{padding:8px 4px}.rate small{display:block;font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px;margin:14px 0}
+.grid button{padding:8px 2px;display:block;text-align:center;border-bottom:5px solid var(--line)}
+.grid .hj{display:block;font-size:36px;line-height:1.25}.grid small{font-size:13px}
+.grid .b1{border-bottom-color:light-dark(#eeb0a8,#7a362d)}.grid .b2{border-bottom-color:var(--red)}
+.key{display:inline-block;width:18px;height:5px;margin-right:6px;vertical-align:middle}
+.q{border-top:2px solid var(--ink);padding:16px 0 20px}
+.q .ask{font-size:19px;margin:4px 0 12px}.q .ask .hj{font-size:28px;color:var(--redt)}.q .big{font-size:72px!important;line-height:1.2;display:block}
+.op{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.op button{text-align:left}.op .hj{font-size:30px;line-height:1.2}
+.op [aria-pressed=true]{border:2px solid var(--ink);font-weight:700}
+.op .right{border:2px solid var(--ok);color:var(--ok);font-weight:700}.op .wrong{border:2px solid var(--redt);color:var(--redt);text-decoration:line-through}
+.score{font-size:64px;line-height:1;font-weight:700}
+.stk{width:150px;color:var(--ink)}
+footer{padding-block:32px;margin-top:32px;border-top:1px solid var(--line)}footer a{color:inherit}
+[hidden]{display:none!important}
+@media(max-width:640px){#study{grid-template-columns:minmax(0,1fr)}.plate{position:static;margin-bottom:18px}.plate svg{max-width:270px}nav{width:100%}nav a{flex:1;text-align:center;padding-inline:2px}}
+</style></head><body>
+<header><h1>급수한자 학습장 <span class="s">8급</span></h1><nav aria-label="메뉴"><a href="#study">공부</a><a href="#list">한자표</a><a href="#quiz">퀴즈</a><a href="#exam">모의시험</a></nav></header>
+<main id="app" aria-live="off"><p>한자 자료를 불러오는 중입니다.</p></main>
+<footer class="s"><p id="sync">학습 기록은 이 브라우저에 저장됩니다.</p>
+<p>배정한자와 훈음은 한국어문회 급수별 선정한자(<a href="https://github.com/rycont/hanja-grade-dataset">공개 정리본</a>)를 따랐습니다. 어원은 학설이 갈릴 수 있고, 암기법은 외우기 위해 지은 이야기입니다. 이 앱은 한국어문회와 관련이 없습니다.</p>
+<p>획순 자료: <a href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a>(<a href="https://raw.githubusercontent.com/chanind/hanzi-writer-data/master/ARPHICPL.TXT">Arphic Public License</a>), 敎·靑은 <a href="https://kanjivg.tagaini.net">KanjiVG</a>(© Ulrich Apel, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>).</p></footer>
+<script>{
+const $=s=>document.querySelector(s),app=$('#app'),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='hanja-g8-v1',NEW=10,GAP=[0,1,2,4,8,16,32];
+const day=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+let H=[],by={},st={c:{},x:[]},view='study',cur=null,open=false,free=false,quiz=null,exam=null,mode='mix',save2=()=>{};
+const clean=o=>{const r={c:{},x:[]};for(const k in o?.c||{}){const v=o.c[k];if(by[k]&&v&&isFinite(v.t))r.c[k]={b:Math.min(6,Math.max(0,v.b|0)),d:v.d|0,t:+v.t,f:v.f|0,w:v.w|0}}
+ for(const e of Array.isArray(o?.x)?o.x:[])if(isFinite(e?.t)&&isFinite(e?.s))r.x.push({t:+e.t,s:e.s|0});return r};
+const merge=(a,b)=>{const c={...a.c};for(const k in b.c)if(!c[k]||b.c[k].t>c[k].t)c[k]=b.c[k];const x=[...new Map([...a.x,...b.x].map(e=>[e.t,e])).values()].sort((p,q)=>p.t-q.t).slice(-30);return{c,x}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}save2()};
+const hun=h=>h.h.map(a=>a[0]+' '+a[1]).join(' / ');
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const mark=(c,r)=>{const o=st.c[c]||{b:0,f:day(),w:0};const b=r===2?Math.min(6,o.b+1):r===1?Math.max(1,o.b):0;st.c[c]={b,d:day()+(r===1?1:GAP[b]),t:Date.now(),f:o.f,w:o.w+(r===0?1:0)};save()};
+const queue=()=>{const t=day(),due=H.filter(h=>st.c[h.c]&&st.c[h.c].d<=t).sort((a,b)=>st.c[a.c].d-st.c[b.c].d||st.c[a.c].t-st.c[b.c].t);
+ const left=Math.max(0,NEW-H.filter(h=>st.c[h.c]?.f===t).length);return{due,fresh:H.filter(h=>!st.c[h.c]).slice(0,left)}};
+const next=()=>{const q=queue();free=false;open=false;cur=(q.due.find(h=>Date.now()-st.c[h.c].t>6e4)||q.fresh[0]||q.due[0])?.c||null};
+
+const G='<g stroke="#ffffff70" stroke-width="4" fill="none"><path d="M6 6H1018V1018H6Z" stroke="#fff" stroke-width="8"/><path stroke-dasharray="18 18" d="M512 6V1018M6 512H1018"/></g>';
+const shape=(h,i,col,op=1)=>h.k?`<path transform="scale(9.394)" d="${h.k[i]}" fill="none" stroke="${col}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`:`<path transform="translate(0 900) scale(1 -1)" d="${h.g[i]}" fill="${col}" opacity="${op}"/>`;
+const glyph=h=>`<svg id="gl" viewBox="0 0 1024 1024" role="img" aria-label="${h.c}">${G}<g>${Array.from({length:h.s},(_,i)=>shape(h,i,'#fff')).join('')}</g></svg>`;
+let run=0;
+async function play(h){const me=++run,g=$('#gl')?.lastElementChild;if(!g)return;const all=Array.from({length:h.s},(_,i)=>shape(h,i,'#fff',.22)).join('');g.innerHTML=all;
+ const slow=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ for(let i=0;i<h.s;i++){if(me!==run||!g.isConnected)return;const n=$('#sn');if(n)n.textContent=(i+1)+' / '+h.s+'획';
+  if(slow){g.insertAdjacentHTML('beforeend',shape(h,i,'#fff'));await new Promise(r=>setTimeout(r,500));continue}
+  g.insertAdjacentHTML('beforeend',h.k?shape(h,i,'#fff'):`<clipPath id="k${i}"><path d="${h.g[i]}"/></clipPath><g transform="translate(0 900) scale(1 -1)"><path clip-path="url(#k${i})" d="${h.l[i]}" fill="none" stroke="#fff" stroke-width="190" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+  const p=h.k?g.lastElementChild:g.lastElementChild.firstElementChild,L=p.getTotalLength()+(h.k?0:200);p.style.strokeDasharray=L+' '+L*2;
+  try{await p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:420,easing:'ease-out',fill:'both'}).finished}catch{return}
+  if(me!==run)return;if(!h.k)g.lastElementChild.outerHTML=shape(h,i,'#fff');await new Promise(r=>setTimeout(r,130))}
+}
+const words=h=>h.w.map(([w,r,m,ex,g,o])=>`<div class="w"><p><b class="hj">${w}</b><b>${r}</b> · ${m}</p><p class="s">${g}${o?` (${o}: 8급 밖 한자)`:''}</p><p>${ex.replace('{}',`<b>${r}</b>`)}</p></div>`).join('');
+
+function study(){
+ if(!cur){const q=queue();if(!q.due.length&&!q.fresh.length){const l=H.filter(h=>st.c[h.c]).length;
+  app.innerHTML=`<h2>오늘 공부를 마쳤습니다</h2><p>지금까지 ${H.length}자 중 ${l}자를 익혔습니다. 외운 글자는 잊을 때쯤 다시 나옵니다.</p><div class="row"><button class="p" id="more">${l<H.length?'새 글자 더 공부하기':'약한 글자 다시 보기'}</button><button id="toq">퀴즈 풀기</button></div>`;
+  $('#more').onclick=()=>{cur=(H.find(h=>!st.c[h.c])||[...H].sort((a,b)=>st.c[a.c].b-st.c[b.c].b||st.c[a.c].t-st.c[b.c].t)[0]).c;open=false;draw()};$('#toq').onclick=()=>location.hash='quiz';return}next()}
+ const h=by[cur],q=queue();
+ app.innerHTML=`<div id="study"><div class="plate"><div class="row"><span>${free?'한자표에서 고른 글자':`복습 ${q.due.length} · 새 글자 ${q.fresh.length}`}</span><span id="sn">${h.s}획</span></div>${glyph(h)}<div class="row" style="margin-top:12px"><button id="pl">획순 보기</button><span>부수 <span class="hj">${h.r}</span></span></div></div>
+ <div>${open?`<p class="hun">${hun(h)}</p><p class="mn">${h.m}</p>
+ <h3>어원 · ${h.t}${h.q?' <span class="s">(다른 학설 있음)</span>':''}</h3><p>${h.o}</p>
+ <h3>헷갈리는 글자</h3><p>${h.x}</p>${h.d?'<p class="s">이 글자는 획순 자료마다 순서가 조금 다릅니다. 시험 준비에는 교재의 필순을 확인하세요.</p>':''}
+ <h3>시험에 나올 만한 단어</h3>${words(h)}
+ <div class="rate"><button data-r="0">몰랐어요<small class="s">다시</small></button><button data-r="1">헷갈려요<small class="s">내일</small></button><button data-r="2" class="p">알아요<small>${GAP[Math.min(6,(st.c[h.c]?.b||0)+1)]}일 뒤</small></button></div>`
+ :`<h2>무슨 글자일까요?</h2><p>뜻과 음을 소리 내어 말해 본 다음 확인하세요.</p><button class="p" id="op">뜻과 음 보기</button>`}
+ ${free?'<p><button id="bk">한자표로 돌아가기</button></p>':''}</div></div>`;
+ $('#pl').onclick=()=>play(h);if($('#op'))$('#op').onclick=()=>{open=true;draw()};if($('#bk'))$('#bk').onclick=()=>location.hash='list';
+ app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{mark(h.c,+b.dataset.r);const f=free;next();if(f)location.hash='list';else{draw();scrollTo(0,0)}});
+}
+function list(){
+ const n=k=>H.filter(h=>k===0?!st.c[h.c]:k===2?st.c[h.c]?.b>=3:st.c[h.c]&&st.c[h.c].b<3).length,cl=h=>!st.c[h.c]?'':st.c[h.c].b>=3?'b2':'b1';
+ app.innerHTML=`<h2>8급 배정한자 50자</h2><div class="meta"><span><i class="key" style="background:var(--red)"></i>외움 ${n(2)}</span><span><i class="key" style="background:light-dark(#eeb0a8,#7a362d)"></i>익히는 중 ${n(1)}</span><span><i class="key" style="background:var(--line)"></i>아직 ${n(0)}</span></div><div class="grid">${H.map(h=>`<button class="${cl(h)}" data-c="${h.c}"><span class="hj">${h.c}</span><small>${h.h[0].join(' ')}</small></button>`).join('')}</div>`;
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cur=b.dataset.c;free=open=true;location.hash='study'});
+}
+const pick=(right,pool)=>{const o=[...new Set(pool.filter(x=>x!==right))];return mix([right,...mix(o).slice(0,3)])};
+const NOPIL=h=>!h.d&&h.s>2&&h.s<10;
+function make(k,h,w){
+ if(k==='read'){w??=mix(h.w)[0];const all=H.flatMap(x=>x.w),near=all.filter(x=>x[1].length===w[1].length&&x[1]!==w[1]),kin=near.filter(x=>[...x[1]].some((c,i)=>c===w[1][i]));
+  const o=[...new Set([...mix(kin).slice(0,2),...mix(near)].map(x=>x[1]))];if(o.length<3)o.push(...new Set(all.map(x=>x[1]).filter(x=>x!==w[1]&&!o.includes(x))));
+  return{k,c:h.c,t:'밑줄 친 한자어의 독음을 고르세요.',a:w[1],o:mix([w[1],...o.slice(0,3)]),w:w[0],e:w[3],n:w[0]+' '+w[1]+': '+w[2]}}
+ if(k==='mean')return{k,c:h.c,t:'이 한자의 훈(뜻)과 음(소리)을 고르세요.',a:hun(h),o:pick(hun(h),H.map(hun)),n:h.m};
+ if(k==='char')return{k,c:h.c,t:'훈음에 맞는 한자를 고르세요.',a:h.c,o:pick(h.c,H.map(x=>x.c)),n:h.m};
+ const i=Math.floor(Math.random()*h.s),z=[];for(let d=1;z.length<3&&d<h.s+3;d++)for(const v of mix([i+1-d,i+1+d]))if(v>0&&v<=h.s&&z.length<3)z.push(v);
+ const o=[i+1,...z].sort((a,b)=>a-b);return{k:'stroke',c:h.c,i,t:'붉은 획은 몇 번째로 쓸까요?',a:i+1+'번째',o:o.map(x=>x+'번째'),n:`${h.c}은(는) 모두 ${h.s}획입니다.`}}
+const ask=q=>{const h=by[q.c];return q.k==='read'?`<p class="ask">${q.e.replace('{}',`<u class="hj">${q.w}</u>`)}</p>`:q.k==='mean'?`<p class="ask"><span class="hj big">${q.c}</span></p>`:q.k==='char'?`<p class="ask"><b>${hun(h)}</b></p>`:`<svg class="stk" viewBox="0 0 1024 1024" role="img" aria-label="${q.c}의 한 획이 붉게 표시된 그림">${Array.from({length:h.s},(_,j)=>shape(h,j,'currentColor',.35)).join('')}${shape(h,q.i,'var(--redt)')}</svg>`};
+const ops=(q,i,done)=>`<div class="op">${q.o.map((o,j)=>`<button data-q="${i}" data-o="${j}" ${done?'disabled style="opacity:1"':''} aria-pressed="${q.p===o}" class="${q.k==='char'?'hj ':''}${done?(o===q.a?'right':q.p===o?'wrong':''):''}">${o}</button>`).join('')}</div>`;
+const KIND={mix:'골고루',read:'독음',mean:'훈음',char:'한자 고르기',stroke:'필순'};
+function newQuiz(only){const pool=mix(only?only.map(c=>by[c]):[...H].sort((a,b)=>(st.c[b.c]?.w||0)-(st.c[a.c]?.w||0)).slice(0,30).concat(H.slice(0,20)));
+ const hs=[...new Set(mode==='stroke'?mix(H.filter(NOPIL)):pool)].slice(0,10),ks=['read','mean','char'];quiz={i:0,q:hs.map((h,i)=>make(mode==='mix'?(i%5===4&&NOPIL(h)?'stroke':ks[i%3]):mode,h))}}
+function quizV(){
+ if(!quiz)newQuiz();const Q=quiz.q,i=quiz.i,sel=`<label class="row">문제 종류 <select id="mode">${Object.entries(KIND).map(([k,v])=>`<option value="${k}" ${k===mode?'selected':''}>${v}</option>`).join('')}</select></label>`;
+ if(i>=Q.length){const bad=Q.filter(q=>q.p!==q.a);app.innerHTML=`<h2>${Q.length}문제 중 ${Q.length-bad.length}문제를 맞혔습니다</h2>${bad.length?`<p>틀린 글자는 오늘 복습에 다시 나옵니다: <span class="hj" style="font-size:26px">${[...new Set(bad.map(q=>q.c))].join(' ')}</span></p>`:'<p>모두 맞혔습니다.</p>'}<div class="row"><button class="p" id="ag">새 문제 풀기</button>${bad.length?'<button id="re">틀린 글자만 다시</button>':''}${sel}</div>`;
+  if($('#re'))$('#re').onclick=()=>{newQuiz([...new Set(bad.map(q=>q.c))]);draw()}}
+ else{const q=Q[i],d=q.p!=null;app.innerHTML=`<div class="row" style="justify-content:space-between;padding-block:12px"><b>${i+1} / ${Q.length}</b>${sel}</div><div class="q"><p class="s">${q.t}</p>${ask(q)}${ops(q,0,d)}${d?`<p class="mn" style="margin-top:14px" role="status"><b>${q.p===q.a?'맞았습니다.':'정답은 '+q.a+'입니다.'}</b><br>${q.n}</p><button class="p" id="nx">${i+1<Q.length?'다음 문제':'결과 보기'}</button>`:''}</div>`;
+  if(d){$('#nx').onclick=()=>{quiz.i++;draw();scrollTo(0,0)}}else app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{q.p=q.o[b.dataset.o];if(q.p!==q.a)mark(q.c,0);draw();$('#nx').focus()})}
+ if($('#ag'))$('#ag').onclick=()=>{newQuiz();draw()};$('#mode').onchange=e=>{mode=e.target.value;newQuiz();draw()};
+}
+function newExam(){const seen=new Set(),rd=[];for(const h of mix(H)){const w=mix(h.w).find(w=>!seen.has(w[0]));if(w&&rd.length<24){seen.add(w[0]);rd.push(make('read',h,w))}}
+ const m=mix(H).slice(0,24).map((h,i)=>make(i<16?'mean':'char',h));exam={done:false,q:[...rd,...m,...mix(H.filter(NOPIL)).slice(0,2).map(h=>make('stroke',h))]}}
+function examV(){
+ if(!exam){const l=st.x.slice(-5).reverse();app.innerHTML=`<h2>8급 모의시험</h2><p>독음 24문항, 훈음 24문항, 필순 2문항으로 모두 50문항입니다. 35문항 이상 맞히면 합격입니다. 연습용이라 모든 문제를 고르기로 바꾸었으며, 문항 구성과 합격 기준은 시험 전에 한국어문회 공고로 확인하세요.</p><button class="p" id="go">시험 시작</button>${l.length?`<h3>지난 점수</h3>${l.map(e=>`<p>${new Date(e.t).toLocaleDateString('ko-KR')} · <b>${e.s}</b> / 50 · ${e.s>=35?'합격':'불합격'}</p>`).join('')}`:''}`;$('#go').onclick=()=>{newExam();draw();scrollTo(0,0)};return}
+ const Q=exam.q,s=Q.filter(q=>q.p===q.a).length,n=()=>Q.filter(q=>q.p!=null).length;
+ app.innerHTML=(exam.done?`<h2>${s>=35?'합격입니다':'조금 더 연습해 볼까요?'}</h2><p><span class="score">${s}</span> / 50</p><p>틀린 글자는 오늘 복습에 다시 나옵니다.</p><button class="p" id="end">시험 마치기</button>`:`<h2>8급 모의시험</h2>`)+Q.map((q,i)=>`<div class="q"><p class="s">${i+1}. ${q.t}</p>${ask(q)}${ops(q,i,exam.done)}${exam.done&&q.p!==q.a?`<p style="margin-top:8px">${q.p==null?'답하지 않은 문제입니다. ':''}${q.n}</p>`:''}</div>`).join('')+(exam.done?'':`<div class="row"><button class="p" id="sub"></button><button id="quit">그만두기</button></div>`);
+ if(exam.done){$('#end').onclick=()=>{exam=null;draw();scrollTo(0,0)};return}
+ const lab=()=>$('#sub').textContent=n()<50?`답안 내기 (${50-n()}문항 남음)`:'답안 내기';lab();
+ app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const q=Q[b.dataset.q];q.p=q.o[b.dataset.o];b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));lab()});
+ $('#quit').onclick=()=>{exam=null;draw();scrollTo(0,0)};
+ $('#sub').onclick=()=>{exam.done=true;const bad=new Set(Q.filter(q=>q.p!==q.a).map(q=>q.c));st.x.push({t:Date.now(),s:Q.filter(q=>q.p===q.a).length});bad.forEach(c=>mark(c,0));save();draw();scrollTo(0,0)};
+}
+function draw(){run++;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));({study,list,quiz:quizV,exam:examV})[view]()}
+const route=()=>{const v=location.hash.slice(1);view=['study','list','quiz','exam'].includes(v)?v:'study';if(view!=='study'&&free){free=false;cur=null}draw();scrollTo(0,0)};
+async function cloud(){
+ const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=await user?.id?.();if(!db||!id)return;
+ const ref=db.collection('data/users/'+id).doc('g8');let ready=false,busy=false,again=false,timer,last='';
+ const push=async()=>{if(!ready)return;if(busy){again=true;return}const j=JSON.stringify(st);if(j===last)return;busy=true;try{await ref.set(JSON.parse(j));last=j;$('#sync').textContent='학습 기록이 계정에 저장되어 다른 기기에서도 이어집니다.'}catch{$('#sync').textContent='계정에 저장하지 못했습니다. 기록은 이 브라우저에 남아 있습니다.'}busy=false;if(again){again=false;push()}};
+ save2=()=>{clearTimeout(timer);timer=setTimeout(push,1200)};
+ ref.onSnapshot(s=>{if(s.metadata?.fromCache)return;const old=JSON.stringify(st);if(s.exists)st=merge(st,clean(s.data()));ready=true;
+  if(JSON.stringify(st)!==old){try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}if(view==='list'||(view==='study'&&!open&&!free)){if(view==='study')next();draw()}}
+  if(Object.keys(st.c).length||st.x.length)save2()},()=>{$('#sync').textContent='계정 기록을 불러오지 못했습니다. 기록은 이 브라우저에 저장됩니다.'});
+}
+async function boot(d){
+ try{const r=await fetch('g8.json');if(!r.ok)throw 0;H=await r.json()}catch{app.innerHTML='<h2>한자 자료를 불러오지 못했습니다</h2><button class="p" id="rt">다시 불러오기</button>';$('#rt').onclick=()=>boot(d);return}
+ by=Object.fromEntries(H.map(h=>[h.c,h]));try{st=clean(JSON.parse(localStorage.getItem(KEY)))}catch{}
+ const okq=q=>q?.q?.every?.(x=>by[x.c]);if(d&&d.v===1){if(okq(d.quiz))quiz=d.quiz;if(okq(d.exam))exam=d.exam;mode=KIND[d.mode]?d.mode:'mix';if(by[d.cur]){cur=d.cur;open=!!d.open;free=!!d.free}}
+ addEventListener('hashchange',route);route();window.claude?.hot?.snapshot?.(()=>({v:1,quiz,exam,mode,cur,open,free}));cloud().catch(()=>{});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}</script></body></html>

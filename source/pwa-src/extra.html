@@ -1,0 +1,60 @@
+<script>{
+const $=s=>document.querySelector(s),bar=$('#bar'),off=$('#off'),msg=$('#bk');
+const app=matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches||navigator.standalone===true;
+const show=(t,b,f)=>{bar.replaceChildren();const s=document.createElement('span');s.textContent=t;bar.append(s);if(b){const x=document.createElement('button');x.className='p';x.textContent=b;x.onclick=()=>f(x);bar.append(x)}bar.hidden=false};
+// ---- install
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+if(!app){
+ if(/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV/i.test(ua))show('여기서는 설치할 수 없습니다. 메뉴에서 "다른 브라우저로 열기"를 눌러 주세요.');
+ else if(ios)show('설치하려면 공유 버튼을 누르고 "홈 화면에 추가"를 고르세요.');
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(!app)show('설치하면 주소창 없이 앱으로 열립니다.','앱 설치',async()=>{e.prompt();const r=await e.userChoice;if(r.outcome==='accepted')bar.hidden=true;else show('나중에 설치하려면 브라우저 메뉴에서 "앱 설치"나 "홈 화면에 추가"를 고르세요.')})});
+addEventListener('appinstalled',()=>show('설치했습니다. 이제 홈 화면이나 앱 목록의 "한자 학습장" 아이콘으로 여세요.'));
+// ---- offline copy and updates
+if('serviceWorker'in navigator){
+ let go=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(go)location.reload()});
+ const fresh=w=>show('새 버전이 준비됐습니다.','바꾸기',b=>{b.disabled=true;go=true;w.postMessage('update')});
+ const ready=()=>{off.textContent='모든 급수를 이 기기에 저장했습니다. 인터넷 없이도 공부할 수 있습니다.'};
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+  if(r.active)ready();
+  if(r.waiting&&navigator.serviceWorker.controller)fresh(r.waiting);
+  const follow=w=>w&&w.addEventListener('statechange',()=>{
+   if(w.state==='installed'&&r.active)fresh(w);
+   if(w.state==='activated')ready();
+   if(w.state==='redundant'&&!r.active)off.textContent='아직 기기에 다 저장하지 못했습니다. 인터넷에 연결한 채로 앱을 다시 열어 주세요.'});
+  follow(r.installing);r.addEventListener('updatefound',()=>follow(r.installing));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})});
+ }).catch(()=>{off.textContent='이 브라우저에서는 인터넷 없이 쓸 수 없습니다.'});
+}else off.textContent='이 브라우저에서는 인터넷 없이 쓸 수 없습니다.';
+navigator.storage?.persist?.().catch(()=>{});
+// ---- move the study record between devices
+const RK=/^hanja-(g\d+)-v1$/,PK=/^hanja-pos-g\d+$/;
+$('#ex').onclick=async()=>{
+ try{
+  const d={app:'hanja',v:1,saved:new Date().toISOString(),rec:{},pos:{}};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(RK.test(k))d.rec[k]=JSON.parse(localStorage.getItem(k));else if(PK.test(k))d.pos[k]=localStorage.getItem(k)}
+  const t=new Date(),name=`hanja-record-${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}.txt`,f=new File([JSON.stringify(d)],name,{type:'text/plain'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});msg.textContent='기록 파일을 내보냈습니다.';return}catch(e){if(e.name==='AbortError'){msg.textContent='내보내기를 취소했습니다.';return}}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
+  msg.textContent=`"${name}" 파일로 저장했습니다. 다른 기기로 보내 "기록 불러오기"를 누르세요.`;
+ }catch{msg.textContent='기록을 내보내지 못했습니다.'}
+};
+$('#im').onclick=()=>$('#imf').click();
+$('#imf').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());if(d?.app!=='hanja'||d.v!==1||typeof d.rec!=='object'||!d.rec)throw 0;
+  const out=[];
+  for(const k in d.rec){if(!RK.test(k))continue;
+   const a=JSON.parse(localStorage.getItem(k)||'null')||{},b=d.rec[k]||{},c={...a.c};
+   for(const h in b.c||{}){const v=b.c[h];if([...h].length===1&&v&&Number.isFinite(v.t)&&!(c[h]?.t>=v.t))c[h]=v}
+   const x=[...new Map([...(Array.isArray(a.x)?a.x:[]),...(Array.isArray(b.x)?b.x:[])].filter(q=>Number.isFinite(q?.t)&&Number.isFinite(q?.s)).map(q=>[q.t,q])).values()].sort((p,q)=>p.t-q.t).slice(-30);
+   out.push([k,JSON.stringify({c,x})])}
+  out.forEach(([k,v])=>localStorage.setItem(k,v));
+  for(const k in d.pos||{})if(PK.test(k)&&!localStorage.getItem(k))localStorage.setItem(k,String(d.pos[k]).slice(0,4));
+  sessionStorage.setItem('hanja-im','1');location.reload();
+ }catch{msg.textContent='이 파일은 불러올 수 없습니다. 이 앱에서 내보낸 "hanja-record" 파일을 골라 주세요.'}
+};
+try{if(sessionStorage.getItem('hanja-im')){sessionStorage.removeItem('hanja-im');show('기록을 불러와 합쳤습니다.','확인',()=>{bar.hidden=true})}}catch{}
+}</script>
