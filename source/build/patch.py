@@ -187,4 +187,8 @@ r("$('#pl').onclick=()=>play(h);","$('#pl').onclick=()=>play(h);if(h.n)$('#gl').
 i=s.index(".plate{position:static;margin-bottom:10px;padding:10px;display:grid");j=s.index("\n",i)
 s=s[:i]+""".plate{position:relative;top:auto;margin:6px 0 10px;padding:12px}.plate svg#gl{max-width:clamp(130px,calc(100vh - 478px),min(232px,calc(100vw - 170px)))}.pi{position:absolute;inset:12px 14px auto;pointer-events:none;font-size:15px}.plate .hun{font-size:34px;line-height:1.15;margin:8px 0 0}#pl{position:absolute;right:6px;top:36px;font-size:13px;min-height:44px;padding:4px 8px;border:0;text-decoration:underline;text-underline-offset:4px}#fs{width:40px;min-height:40px;flex:none}"""+s[j:]
 r("header{padding-block:6px;flex-wrap:nowrap;gap:10px}","header{padding-block:6px;flex-wrap:nowrap;gap:6px}")
+
+# --- phone held sideways: glyph, meaning and stroke button all fit above the bottom bar
+s=s.replace("</style>","""@media(min-width:641px) and (max-height:520px){header{padding-block:4px}.pickset{margin:4px 0}.plate{position:sticky;top:4px;padding:10px}.plate svg#gl{max-width:clamp(100px,calc(100vh - 216px),280px)}.pi{position:absolute;inset:10px 14px auto;pointer-events:none}.plate .hun{font-size:28px;margin:6px 0 0}#pl{position:absolute;right:6px;top:34px;font-size:13px;border:0;padding:4px 8px;text-decoration:underline;text-underline-offset:4px}.mn{padding:8px 12px;font-size:17px}#study h3{margin-top:10px}.mv{padding:5px 0}}
+</style>""",1)
 open('../site/index.html','w').write(s)
