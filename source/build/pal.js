@@ -29,7 +29,7 @@ await p.click('.fb');await p.click('#pick [data-p='+k+']');await p.waitForTimeou
 const all=async(lv,b)=>{await p.evaluate(async([lv,b])=>{const a=await(await fetch(lv+'.json')).json();localStorage.setItem('hanja-'+lv+'-v1',JSON.stringify({c:Object.fromEntries(a.map(h=>[h.c,{b,d:99999,t:1,f:1,w:0}])),x:[]}))},[lv,b]);await p.reload();await p.waitForSelector('.hun')};
 if(k!=='none'){await all('g8',3);ck(t('level done'),await src('.fb img')===`pal/${k}-p3.webp`);await p.selectOption('#lv','g72');await p.waitForFunction(()=>!document.querySelector('#lv').disabled);ck(t('50 known'),await src('.fb img')===`pal/${k}-p2.webp`)}
 // hold 이전
-{const ps=async()=>+(await p.textContent('#ps')).split(' ')[0],press=async ms=>{const r=await(await p.$('#pv')).boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();await p.clock.runFor(ms);const n=await ps();await p.mouse.up();return n};
+{const ps=async()=>+(await p.textContent('#ps')).split(' ')[0],press=async ms=>{const r=await(await p.$('#pv')).boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.clock.pauseAt(await p.evaluate(()=>Date.now()+2000));await p.mouse.down();await p.clock.runFor(ms);const n=await ps();await p.mouse.up();await p.clock.resume();return n};
 if(await p.$eval('#tell',d=>d.open))await p.click('#tell>button');while(await ps()<5)await p.click('#nx2');
 if(k==='gom'){const r=await(await p.$('#pv')).boundingBox();await p.mouse.move(r.x+20,r.y+20);await p.mouse.down();await p.waitForTimeout(150);await shot('hold');await p.mouse.up();while(await ps()<5)await p.click('#nx2');}
 await press(50);ck(t('short press: one back'),await ps()===4);await press(200);ck(t('let go early: one back'),await ps()===3);await p.click('#nx2');await p.click('#nx2');

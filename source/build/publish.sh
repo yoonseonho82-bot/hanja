@@ -14,9 +14,10 @@ PAL=meok node filmtest.js > "$T/film" 2>&1 &
 LV=g72 PAL=beom node filmtest.js > "$T/film72" 2>&1 &
 LV=g7 PAL=gom node filmtest.js > "$T/film7" 2>&1 &
 LV=g62 node filmtest.js > "$T/film62" 2>&1 &
+LV=g6 node filmtest.js > "$T/film6" 2>&1 &
 wait
 grep -hE "ERR|DUE|FAIL|Error" "$T"/* || true
-[ "$(cat "$T"/* | grep -cE "(ERR|DUE) none")" = 20 ] || { echo "시험 실패: 올리지 않았습니다. 기록: $T"; exit 1; }
+[ "$(cat "$T"/* | grep -cE "(ERR|DUE) none$")" = 21 ] && ! grep -q FAIL "$T"/* || { echo "시험 실패: 올리지 않았습니다. 기록: $T"; exit 1; }
 rm -rf ../../fonts ../../pal
 cp -r ../pwa/. ../../
 echo "앱을 저장소 맨 위에 복사했습니다. 이제 commit과 push를 하면 됩니다."
