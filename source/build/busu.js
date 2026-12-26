@@ -76,10 +76,10 @@ async function main() {
     const q = await mk(), t = s => q.textContent(s); await q.goto(U); await q.waitForSelector('.hun'); await q.click('#tell button >> nth=0'); await q.waitForSelector('#bk0');
     const none = !await q.$('[data-set]'); await q.click('[data-r="0"]'); const one = await t('[data-set="due"]'); await q.click('[data-r="1"]'); await q.click('[data-r="2"]'); await q.click('[data-r="0"]');
     const two = await t('[data-set="due"]'); await q.screenshot({ path: S + 'busu-' + pal + '-review.png' }); await q.click('[data-set="due"]'); const r = await t('#ps'), on = await q.getAttribute('[data-set="due"]', 'aria-pressed');
-    await q.click('[data-set="all"]'); const back = await t('#ps'); await q.click('[data-set="due"]'); await q.click('[data-r="0"]'); await q.click('[data-r="2"]'); const again = await t('#tell');
-    await q.click('#tell button >> nth=0'); const left = await t('#ps'); await q.click('[data-r="2"]'); const end = await t('#tell'); await q.click('#tell button >> nth=0'); const last = [await t('#ps'), !await q.$('[data-set]')];
-    const got = [none, one, two, r, on, back, /아직 1개가/.test(again), left, /마쳤습니다/.test(end), ...last].join();
-    ck('review button on the card', got === 'true,복습 1,복습 2,1 / 2,true,5 / 30,true,1 / 1,true,5 / 30,true', got); await q.context().close();
+    await q.click('[data-set="all"]'); const back = await t('#ps'); await q.click('[data-set="due"]'); await q.click('[data-r="0"]'); await q.click('[data-r="2"]'); const again = await t('#tell'); const at = await t('#tell .rl b');
+    await q.click('#tell [data-l]'); const left = await t('#ps'); await q.click('[data-r="2"]'); await q.click('#nx2'); const end = await t('#tell'); await q.click('#tell>button'); const last = [await t('#ps'), !await q.$('[data-set]')];
+    const got = [none, one, two, r, on, back, at + /몰랐어요 1개/.test(again), left, /마쳤습니다/.test(end), ...last].join();
+    ck('review button on the card', got === 'true,복습 1,복습 2,1 / 2,true,5 / 30,부수 2개true,1 / 2,true,5 / 30,true', got); await q.context().close();
   }
 
   // stroke order on all 90 cards: every stroke is drawn, in order, and the whole character is back at the end
@@ -117,8 +117,8 @@ async function main() {
   // next day: both in the notice
   await p.selectOption('#lv', 'g8'); await p.waitForSelector('#br'); await p.click('[data-r="1"]');
   await p.clock.setFixedTime(new Date('2027-01-06T09:00:00')); await p.reload(); await p.waitForSelector('.hun');
-  const g = await tx('#tell'); ck('notice', /8급 1자 복습하기/.test(g) && /부수 \d+[자개] 복습하기/.test(g), g);
-  await p.click('#tell button:has-text("부수")'); await p.waitForSelector('#bk0');
+  const g = await tx('#tell'); ck('notice', /8급 1자아직/.test(g) && /부수 \d+개아직/.test(g), g);
+  await p.click('#tell [data-l="busu"]'); await p.waitForSelector('#bk0');
   ck('review runs', /1 \/ \d+/.test(await tx('#ps')), await tx('#ps'));
 
   // pop-up inside a grade

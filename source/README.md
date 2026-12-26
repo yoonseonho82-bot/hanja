@@ -20,7 +20,7 @@
 다음에 할 일은 `TODO.md`에 적어 둡니다.
 
 ## 지킬 것
-- 기록 저장 이름(`hanja-<급수>-v1`, `hanja-pos-<급수>`, `hanja-level`, 복습한 날 `hanja-days`, 공부 친구 `hanja-pal`, 부수편 `hanja-busu-v1`, `hanja-pos-busu`, 첫 안내 `hanja-busu-hi`, 영상 소리 `hanja-film-sound`)을 바꾸면 쓰던 사람의 기록이 사라집니다.
+- 기록 저장 이름(`hanja-<급수>-v1`, `hanja-pos-<급수>`, `hanja-level`, 복습한 날 `hanja-days`, 오늘의 복습 목록 `hanja-rev`(날마다 새로 시작), 공부 친구 `hanja-pal`, 부수편 `hanja-busu-v1`, `hanja-pos-busu`, 첫 안내 `hanja-busu-hi`, 영상 소리 `hanja-film-sound`)을 바꾸면 쓰던 사람의 기록이 사라집니다.
 - `sw.js`의 파일 목록은 `pwa.py`가 만듭니다. 맨 위 파일을 따로 고치면 목록과 어긋나 새 버전이 설치되지 않습니다.
 
 ## 시험

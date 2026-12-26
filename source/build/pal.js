@@ -16,7 +16,7 @@ await shot('study');
 if(k==='none'){ck(t('plain plate'),await p.$eval('.plate',e=>getComputedStyle(e).backgroundColor)==='rgb(196, 40, 28)');await p.click('[data-r="2"]');ck(t('no reaction'),await p.$eval('#pop',e=>getComputedStyle(e).visibility)==='hidden');await p.click('[data-r="0"]')}
 else for(const [r,z] of [[2,'joy'],[1,'hmm'],[0,'ok']]){await p.click(`[data-r="${r}"]`);ck(t('reaction '+z),await src('#pop img')===`pal/${k}-${z}.webp`);if(r===2){await p.clock.runFor(300);await p.waitForTimeout(300);await shot('pop')}}
 await p.reload();await p.waitForSelector('.hun');ck(t('kept, notice next'),!await open('#pick')&&await open('#tell')&&/1자 있습니다/.test(await p.textContent('#tell')));await shot('greet');
-await p.click('#tell button >> nth=0');await p.click('[data-r="2"]');const e=await p.textContent('#tell');ck(t('finished'),await open('#tell')&&/마쳤/.test(e));ck(t('week and goal'),k==='none'?!await p.$('.wk'):await p.$$eval('.wk i',a=>a.map(x=>+x.classList.contains('on')).join(''))==='0001000'&&/50자 남았어요/.test(e),e);await p.clock.runFor(2000);await shot('end');await p.click('#tell button');
+await p.click('#tell [data-l]');await p.click('[data-r="2"]');const e=await p.textContent('#tell');ck(t('finished'),await open('#tell')&&/마쳤/.test(e));ck(t('week and goal'),k==='none'?!await p.$('.wk'):await p.$$eval('.wk i',a=>a.map(x=>+x.classList.contains('on')).join(''))==='0001000'&&/50자 남았어요/.test(e),e);await p.clock.runFor(2000);await shot('end');await p.click('#tell>button');
 // quiz: right and wrong
 await p.evaluate(()=>location.hash='quiz');await p.waitForSelector('.op');await p.click('.op button');await shot('quiz');ck(t('quiz friend'),k==='none'?!await p.$('.say img'):/(joy|ok)/.test(await src('.say img')));
 for(let i=0;i<10;i++){await p.click('#nx');if(i<9)await p.click('.op button')}await shot('score');ck(t('score'),!!await p.$('#ag')&&!!await p.$('img.big')===(k!=='none'));
@@ -30,7 +30,7 @@ const all=async(lv,b)=>{await p.evaluate(async([lv,b])=>{const a=await(await fet
 if(k!=='none'){await all('g8',3);ck(t('level done'),await src('.fb img')===`pal/${k}-p3.webp`);await p.selectOption('#lv','g72');await p.waitForFunction(()=>!document.querySelector('#lv').disabled);ck(t('50 known'),await src('.fb img')===`pal/${k}-p2.webp`)}
 // hold 이전
 {const ps=async()=>+(await p.textContent('#ps')).split(' ')[0],press=async ms=>{const r=await(await p.$('#pv')).boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();await p.clock.runFor(ms);const n=await ps();await p.mouse.up();return n};
-if(await p.$eval('#tell',d=>d.open))await p.click('#tell button:last-child');while(await ps()<5)await p.click('#nx2');
+if(await p.$eval('#tell',d=>d.open))await p.click('#tell>button');while(await ps()<5)await p.click('#nx2');
 if(k==='gom'){const r=await(await p.$('#pv')).boundingBox();await p.mouse.move(r.x+20,r.y+20);await p.mouse.down();await p.waitForTimeout(150);await shot('hold');await p.mouse.up();while(await ps()<5)await p.click('#nx2');}
 await press(50);ck(t('short press: one back'),await ps()===4);await press(200);ck(t('let go early: one back'),await ps()===3);await p.click('#nx2');await p.click('#nx2');
 const n=await press(600);ck(t('half a second: first'),n===1&&await ps()===1&&await p.$eval('#pv',b=>b.disabled));await p.click('#nx2');ck(t('goes on from there'),await ps()===2)}

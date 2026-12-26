@@ -350,16 +350,47 @@ s=s.replace("</style>",""".plate #br{pointer-events:auto;min-height:40px;margin:
 #bs{width:min(560px,100vw);max-width:none;max-height:85vh;overflow:auto;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink)}#bs::backdrop{background:#0008}#bs h2{font-size:26px;margin:0 0 4px}#bs h3{margin:12px 0 6px}#bs>.p{width:100%;margin-top:14px}.bh{display:flex;gap:16px;align-items:center}.bh>svg,.bh>.hj{flex:none;width:92px;font-size:80px;line-height:1.1}.bh p{margin:0}
 @media(prefers-reduced-motion:no-preference){#bs[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(60px);opacity:.3}}}
 </style>""",1)
-# ---- 복습 이어 하기: after one list the other lists are offered; the last review card has a working button
-r("const greet=()=>{told=day();const a=[BS,...LV].map(l=>{let n=0;try{n=Object.values(JSON.parse(localStorage.getItem(KEY(l.id)))?.c||{}).filter(v=>v.d<=told).length}catch{}return[l,n]}).filter(x=>x[1]);","const waiting=()=>{const t=day();return[BS,...LV].map(l=>{let n=0;try{n=Object.values(JSON.parse(localStorage.getItem(KEY(l.id)))?.c||{}).filter(v=>v.d<=t).length}catch{}return[l,n]}).filter(x=>x[1])},cnt=([l,n])=>n+(l===BS?'개':'자');\nconst greet=()=>{told=day();const a=waiting();")
-i=s.index("const finish=()=>{");j=s.index("\n",i)
-s=s[:i]+"""const finish=()=>{const n=due().length,o=waiting().filter(x=>x[0].id!==L.id),more=o.map((x,i)=>[x[0].n+' '+cnt(x)+(i||n?' 복습하기':' 이어서 복습하기'),()=>review(x[0].id)]),out=()=>{rev=cur=null;draw();scrollTo(0,0)};
- if(n)tell('아직 '+cnt([L,n])+'가'+' 남았습니다','한 번 더 보고 헷갈려요나 알아요를 누르면 복습이 끝납니다.',[['다시 복습하기',()=>review(L.id)],...more,['그만하기',out]],'ok');
- else{stampDay();if(o.length)tell(L.n+' 복습을 마쳤습니다','아직 '+o.map(x=>x[0].n+' '+cnt(x)).join(', ')+'가 남아 있습니다.',[...more,['복습은 그만하고 '+L.n+' 공부하기',out]],'joy');
- else tell('오늘 복습을 모두 마쳤습니다',L.n+' 글자를 이어서 볼 수 있습니다.',[['이어서 공부하기',out]],'stamp',on()?week()+goal():'')}};"""+s[j:]
-r("await level(id);quiz=exam=null;mode='mix'}}catch{return}rev=due()","await level(id);quiz=exam=null;mode='mix'}}catch{return tell('자료를 불러오지 못했습니다','인터넷 연결을 확인하고 다시 눌러 주세요.',[['닫기']])}rev=due()")
+# ---- 오늘의 복습: today's list is shown first and stays all day with a check mark and 다시 하기.
+# hanja-rev = {t:day,l:{level:{n:rounds,c:{char:0 not yet|1 seen|3 known}}}}. 다음 counts as seen and comes back tomorrow; 몰랐어요 stays due.
+import re
+def cut(a):  # remove one top-level definition with its continuation lines
+    global s
+    i=s.index(a);s=s[:i]+s[re.compile(r"\n(?! )").search(s,i).end():]
+cut("const finish=()=>{");cut("const review=async")
+i=s.index("const greet=()=>{");s=s[:i]+"@@TODAY@@\n"+s[i:];cut("const greet=()=>{")
+r("@@TODAY@@",r"""let RV=null;const RK='hanja-rev',unit=l=>l===BS?'개':'자';
+const lists=()=>{const t=day();let ch=false;if(RV?.t!==t){try{RV=JSON.parse(localStorage.getItem(RK))}catch{}if(RV?.t!==t||!RV.l)RV={t,l:{}}}
+ const a=[BS,...LV].map(l=>{let r={};try{r=JSON.parse(localStorage.getItem(KEY(l.id)))?.c||{}}catch{}const is=c=>r[c]?.d<=t;
+  for(const c in r)if(is(c)&&!(c in(RV.l[l.id]?.c||{}))){(RV.l[l.id]??={n:0,c:{}}).c[c]=0;ch=true}
+  const o=RV.l[l.id]||{n:0,c:{}},all=Object.keys(o.c).filter(c=>r[c]);return{l,n:o.n,all,left:all.filter(c=>is(c)&&!o.c[c]),miss:all.filter(c=>is(c)&&o.c[c])}}).filter(x=>x.all.length);
+ if(ch)keepRV();return a};
+const keepRV=()=>{try{localStorage.setItem(RK,JSON.stringify(RV))}catch{}},mine=()=>{lists();return RV.l[L.id]??={n:0,c:{}}},isDue=c=>st.c[c]?.d<=day();
+const knew=c=>!!rev&&RV?.t===day()&&RV.l[L.id]?.c[c]===3&&!isDue(c);
+const rate=(c,r)=>{const o=rev&&mine();if(!(r===2&&knew(c)))mark(c,r);if(o){o.c[c]=r===2?3:1;keepRV()}};
+const pass=c=>{const o=mine();if(o.c[c])return;if(isDue(c)){st.c[c]={...st.c[c],d:day()+1,t:Date.now()};save(by[c].lv)}o.c[c]=1;keepRV()};
+const fwd=()=>{if(rev)pass(cur);if(!go(1)&&rev)finish()};
+const board=(t,m,k,x='')=>{const a=lists().sort((p,q)=>!p.left.length-!q.left.length),some=a.some(r=>r.left.length);
+ tell(t,m,[['공부하러 가기',()=>{if(rev){rev=cur=null;draw();scrollTo(0,0)}}]],k,x+'<ul class="rl">'+a.map(({l,n,all,left,miss})=>{const u=unit(l),z=!left.length;return`<li class="${z?'z':''}"><span><b>${l.n} ${all.length}${u}</b><small>${z?'✓ '+(n?n+'번 했어요':'했어요'):left.length<all.length?left.length+u+' 남았어요':'아직 안 했어요'}${miss.length?'<br>몰랐어요 '+miss.length+u:''}</small></span><button data-l="${l.id}" ${z?'':'class="p"'}>${z?'다시 하기':'복습하기'}</button></li>`}).join('')+'</ul>');
+ const d=$('#tell');if(some)d.querySelector(':scope>button').className='';d.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{d.close();review(b.dataset.l)});(some?d.querySelector('[data-l]'):d.querySelector(':scope>button')).focus();d.scrollTop=0};
+const about=a=>{const n=a.filter(x=>x.l!==BS).reduce((s,x)=>s+x.left.length,0),b=a.find(x=>x.l===BS)?.left.length||0;return n||b?'다시 볼 때가 된 '+[n&&'글자가 '+n+'자',b&&'부수가 '+b+'개'].filter(Boolean).join(', ')+' 있습니다.':a.some(x=>x.miss.length)?'한 번씩 다 했어요. 몰랐던 것은 한 번 더 보면 좋아요.':'오늘 복습을 모두 했어요. 한 번 더 해도 좋아요.'};
+const greet=()=>{told=day();const a=lists();if(a.some(x=>x.left.length||x.miss.length))board('오늘의 복습',about(a),'ok')};
+const review=async id=>{try{if(id!==L.id){await level(id);quiz=exam=null;mode='mix'}}catch{return tell('자료를 불러오지 못했습니다','인터넷 연결을 확인하고 다시 눌러 주세요.',[['닫기']])}
+ const a=lists().find(x=>x.l.id===L.id),k=a?.left.length?a.left:a?[...a.miss,...a.all.filter(c=>!a.miss.includes(c))]:[],o=due();rev=a?.left.length?o.filter(c=>k.includes(c)):k.filter(c=>by[c]);if(!rev.length)rev=null;cur=rev?rev[0]:null;if(view==='study')draw();else location.hash='study';scrollTo(0,0)};
+const finish=()=>{const o=mine();o.n++;keepRV();stampDay();const a=lists();if(a.some(x=>x.left.length))board(L.n+' 복습을 마쳤습니다',about(a),'joy');else board('오늘 복습을 모두 마쳤습니다',about(a),'stamp',on()?week()+goal():'')};""")
+r("mark(cur,+b.dataset.r);pop(","rate(cur,+b.dataset.r);pop(")
 r("""<button id="nx2" class="p" ${i<S.length-1?'':'disabled'}>다음 ›</button>""","""<button id="nx2" class="p" ${i<S.length-1||rev?'':'disabled'}>${rev&&i===S.length-1?'복습 끝':'다음 ›'}</button>""")
-r("$('#nx2').onclick=()=>go(1);","$('#nx2').onclick=()=>{if(!go(1)&&rev)finish()};")
+r("${GAP[Math.min(6,(st.c[h.c]?.b||0)+1)]}일 뒤","${knew(h.c)?st.c[h.c].d-day():GAP[Math.min(6,(st.c[h.c]?.b||0)+1)]}일 뒤")
+r("$('#nx2').onclick=()=>go(1);","$('#nx2').onclick=fwd;if($('#rl'))$('#rl').onclick=()=>board('오늘의 복습',about(lists()),'ok');")
+r("*Math.abs(y))go(x<0?1:-1)","*Math.abs(y))x<0?fwd():go(-1)")
+r("if(view==='study'&&!e.target.closest('select')","if(view==='study'&&!document.querySelector('dialog[open]')&&!e.target.closest('select')")
+r("if(e.key==='ArrowRight')go(1)","if(e.key==='ArrowRight')fwd()")
+RL="""${lists().length?'<button id="rl">복습 목록</button>':''}"""
+r("""<div class="row pickset" ${d||rev?'':'hidden'}><button data-set="all" aria-pressed="${!rev}">모든 글자 ${H.length}</button><button data-set="due" aria-pressed="${!!rev}" ${d||rev?'':'disabled'}>복습 ${d}</button></div>""","""<div class="row pickset" ${d||rev||lists().length?'':'hidden'}>${d||rev?`<button data-set="all" aria-pressed="${!rev}">모든 글자 ${H.length}</button><button data-set="due" aria-pressed="${!!rev}">복습 ${d}</button>`:''}"""+RL+"</div>")
+r("""`<span>${SETS[h.g3]} 30개</span>`}</div>""","""`<span>${SETS[h.g3]} 30개</span>`}"""+RL+"</div>")
+r("""오늘 복습할 부수 ${d}개</button>`:''}""","""오늘 복습할 부수 ${d}개</button>`:''}${lists().length?'<button class="bw" id="rl">복습 목록</button>':''}""")
+r("if(d)$('#bd').onclick=()=>review('busu');","if(d)$('#bd').onclick=()=>review('busu');if($('#rl'))$('#rl').onclick=()=>board('오늘의 복습',about(lists()),'ok');")
+r("</style>",""".rl{list-style:none;margin:12px 0 4px;padding:0;text-align:left;max-height:44vh;overflow:auto;border-block:1px solid var(--line)}.rl li{display:flex;align-items:center;gap:10px;padding:8px 2px}.rl li+li{border-top:1px solid var(--line)}.rl span{flex:1}.rl b{display:block;font-size:18px}.rl small{font-size:14px}.rl .z small{color:var(--ok)}#tell .rl button{flex:none;width:auto;margin:0;min-width:92px;padding:6px 10px}
+</style>""")
 
 # ---- 설명 영상 (data: film.js -> film-g8.json; add a level to FILMS when its file exists)
 r('<dialog id="bs"></dialog>','<dialog id="bs"></dialog><dialog id="film" aria-label="설명 영상"></dialog>')
