@@ -269,14 +269,14 @@ s=s.replace("</style>","""dialog{color:var(--ink)}#pick{width:min(480px,calc(100
 [data-pal] .plate{background:#fff;color:var(--ink);border:5px solid var(--pc);border-radius:24px}@media(max-width:640px){[data-pal] .plate{padding:8px 4px}[data-pal] .pi{inset:8px 10px auto}[data-pal] #pl{right:2px}}[data-pal] .plate button{background:none;border-color:var(--line);color:var(--ink)}[data-pal] .mn{border-radius:18px}[data-pal] .say .mn::after{content:"";position:absolute;right:-11px;top:50%;margin-top:-9px;border:solid transparent;border-width:9px 0 9px 12px;border-left-color:var(--tint)}
 [data-pal] .fb{background:none;border-radius:50%}[data-pal] .rate button{border:0;color:var(--ink)}[data-pal] .rate small{color:#4c4f68}[data-pal] [data-r="0"]{background:#ffd0ca}[data-pal] [data-r="1"]{background:#ffe69d}[data-pal] [data-r="2"]{background:#bfebd2}[data-pal] #nx2{background:var(--ink);border-color:var(--ink)}[data-pal] :is(#tell){border-radius:24px;text-align:center}[data-pal] .q{border-top:2px dashed var(--line)}[data-pal] #fs[aria-pressed=true]{background:var(--ink);color:#fff}
 </style>""",1)
-# ---- hold 이전 for 2 seconds: back to the first character
+# ---- hold 이전 for 1 second: back to the first character
 r("‹ 이전</button>","‹ 이전<small>꾹 누르면 처음</small></button>")
 r("$('#pv').onclick=()=>go(-1);","$('#pv').onclick=()=>go(-1);hold($('#pv'));")
 r("function go(n){","""function hold(b){let t;const off=()=>{clearTimeout(t);b.classList.remove('hold')};
- b.onpointerdown=e=>{if(e.button)return;off();b.classList.add('hold');t=setTimeout(()=>{if(!b.isConnected)return;cur=seq()[0];draw();scrollTo(0,0)},2000)};
+ b.onpointerdown=e=>{if(e.button)return;off();b.classList.add('hold');t=setTimeout(()=>{if(!b.isConnected)return;cur=seq()[0];draw();scrollTo(0,0)},1000)};
  b.onpointerup=b.onpointercancel=b.onpointerleave=off;b.oncontextmenu=e=>e.preventDefault()}
 function go(n){""")
-s=s.replace("</style>","""#pv{position:relative;overflow:hidden;line-height:1.15;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#pv small{display:block;font-size:12px;color:var(--soft);font-family:"IBM Plex Sans KR",sans-serif}#pv::after{content:"";position:absolute;inset:0;background:var(--ok);opacity:.3;transform:scaleX(0);transform-origin:left;pointer-events:none}#pv.hold::after{transform:none;transition:transform 1.8s linear .2s}
+s=s.replace("</style>","""#pv{position:relative;overflow:hidden;line-height:1.15;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#pv small{display:block;font-size:12px;color:var(--soft);font-family:"IBM Plex Sans KR",sans-serif}#pv::after{content:"";position:absolute;inset:0;background:var(--ok);opacity:.3;transform:scaleX(0);transform-origin:left;pointer-events:none}#pv.hold::after{transform:none;transition:transform .85s linear .15s}
 </style>""",1)
 import shutil,pathlib
 shutil.rmtree('../site/pal',ignore_errors=True);shutil.copytree('../pal/img','../site/pal')
