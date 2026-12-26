@@ -198,4 +198,17 @@ r("<g>${h.n?Array.from({length:h.n},(_,i)=>shape(h,i,'#fff')).join(''):"+T+"}</g
 r("const glyph=h=>","const still=h=>"+T+";\nconst glyph=h=>")
 r("await new Promise(r=>setTimeout(r,130))}\n}","await new Promise(r=>setTimeout(r,130))}\n if(h.k){await new Promise(r=>setTimeout(r,900));if(me===run&&g.isConnected)g.innerHTML=still(h)}\n}")
 r("敎·靑은 ","일부 글자는 ")
+
+# --- rating buttons live in the bottom bar with 이전/다음, and the bar never scrolls away
+i=s.index(""" <h3>얼마나 외웠나요?</h3><div class="rate">""");j=s.index("</div></div></div>",i)
+R=s[i+len(" <h3>얼마나 외웠나요?</h3>"):j]+"</div>"
+s=s[:i]+"</div></div>"+s[j+len("</div></div></div>"):]
+R=R.replace('<div class="rate">','<div class="rate" role="group" aria-label="얼마나 외웠나요?">')
+r('<div class="mv"><button id="pv"','<div class="mv">'+R+'<button id="pv"')
+r("calc(100vh - 478px)","calc(100vh - 530px)")
+s=s.replace("</style>",""".mv{position:fixed;inset:auto 0 0;padding-inline:max(16px,3vw,calc((100vw - 1120px)/2 + 3vw));grid-template-columns:minmax(0,1fr) minmax(0,3fr) auto minmax(0,1fr)}
+.mv .rate{margin:0;order:1}#pv{order:0}#ps{order:2}#nx2{order:3}.mv button{padding:4px 6px}.mv .rate button{line-height:1.2;font-size:15px}.mv .rate small{font-size:12px}
+body:has(.mv){padding-bottom:76px}
+@media(max-width:640px){.mv{grid-template-columns:1fr auto 1fr;gap:7px 12px}.mv .rate{grid-column:1/-1;order:-1}body:has(.mv){padding-bottom:124px}}
+</style>""",1)
 open('../site/index.html','w').write(s)

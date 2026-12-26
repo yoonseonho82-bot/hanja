@@ -59,10 +59,14 @@ footer{padding-block:32px;margin-top:32px;border-top:1px solid var(--line)}foote
 [hidden]{display:none!important}
 @media(max-width:640px){header{padding-block:6px;flex-wrap:nowrap;gap:6px}h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}nav{order:-1;flex:1;gap:0}nav a{flex:1 0 auto;text-align:center;padding:9px 3px;font-size:15px}#lv{flex:none;min-height:40px;padding:4px 6px}
 #study{grid-template-columns:minmax(0,1fr)}.pickset{margin:4px 0 8px;gap:6px}.pickset button{padding:4px 10px;font-size:14px}
-.plate{position:relative;top:auto;margin:6px 0 10px;padding:12px}.plate svg#gl{max-width:clamp(130px,calc(100vh - 478px),min(232px,calc(100vw - 170px)))}.pi{position:absolute;inset:12px 14px auto;pointer-events:none;font-size:15px}.plate .hun{font-size:34px;line-height:1.15;margin:8px 0 0}#pl{position:absolute;right:6px;top:36px;font-size:13px;min-height:44px;padding:4px 8px;border:0;text-decoration:underline;text-underline-offset:4px}#fs{width:40px;min-height:40px;flex:none}
+.plate{position:relative;top:auto;margin:6px 0 10px;padding:12px}.plate svg#gl{max-width:clamp(130px,calc(100vh - 530px),min(232px,calc(100vw - 170px)))}.pi{position:absolute;inset:12px 14px auto;pointer-events:none;font-size:15px}.plate .hun{font-size:34px;line-height:1.15;margin:8px 0 0}#pl{position:absolute;right:6px;top:36px;font-size:13px;min-height:44px;padding:4px 8px;border:0;text-decoration:underline;text-underline-offset:4px}#fs{width:40px;min-height:40px;flex:none}
 .mn{padding:10px 12px;font-size:17px;line-height:1.5;margin-bottom:0}#study h3{margin-top:12px}.w{padding:8px 0}
 .mv{padding:7px 0 calc(7px + env(safe-area-inset-bottom))}}
 @media(min-width:641px) and (max-height:520px){header{padding-block:4px}.pickset{margin:4px 0}.plate{position:sticky;top:4px;padding:10px}.plate svg#gl{max-width:clamp(100px,calc(100vh - 216px),280px)}.pi{position:absolute;inset:10px 14px auto;pointer-events:none}.plate .hun{font-size:28px;margin:6px 0 0}#pl{position:absolute;right:6px;top:34px;font-size:13px;border:0;padding:4px 8px;text-decoration:underline;text-underline-offset:4px}.mn{padding:8px 12px;font-size:17px}#study h3{margin-top:10px}.mv{padding:5px 0}}
+.mv{position:fixed;inset:auto 0 0;padding-inline:max(16px,3vw,calc((100vw - 1120px)/2 + 3vw));grid-template-columns:minmax(0,1fr) minmax(0,3fr) auto minmax(0,1fr)}
+.mv .rate{margin:0;order:1}#pv{order:0}#ps{order:2}#nx2{order:3}.mv button{padding:4px 6px}.mv .rate button{line-height:1.2;font-size:15px}.mv .rate small{font-size:12px}
+body:has(.mv){padding-bottom:76px}
+@media(max-width:640px){.mv{grid-template-columns:1fr auto 1fr;gap:7px 12px}.mv .rate{grid-column:1/-1;order:-1}body:has(.mv){padding-bottom:124px}}
 #bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;max-width:1120px;margin:auto;padding:8px max(16px,3vw);background:var(--tint)}#bar[hidden]{display:none}#bar span{flex:1 1 12em}
 @media(display-mode:standalone){#fs{display:none}}
 </style></head><body>
@@ -137,8 +141,8 @@ function study(){
  <h3>시험에 나올 만한 단어</h3>${words(h)}
  <h3>어원 · ${h.t}${h.q?' <span class="s">(다른 학설 있음)</span>':''}</h3><p>${h.o}</p>
  <h3>헷갈리는 글자</h3><p>${h.x}</p>${h.d===3?'<p class="s">이 글자는 획순 자료가 없어 활자로 보여 줍니다.</p>':h.d===2?`<p class="s">한국 자전에서는 ${h.s}획으로 셉니다. 획순 그림은 글자 모양이 조금 달라 ${h.n}획으로 나옵니다.</p>`:h.d?'<p class="s">이 글자는 획순 자료마다 순서가 조금 다릅니다. 시험 준비에는 교재의 필순을 확인하세요.</p>':''}
- <h3>얼마나 외웠나요?</h3><div class="rate"><button data-r="0">몰랐어요<small class="s">오늘 복습</small></button><button data-r="1">헷갈려요<small class="s">내일 복습</small></button><button data-r="2">알아요<small class="s">${GAP[Math.min(6,(st.c[h.c]?.b||0)+1)]}일 뒤 복습</small></button></div></div></div>
- <div class="mv"><button id="pv" ${i?'':'disabled'}>‹ 이전</button><span id="ps">${i+1} / ${S.length}</span><button id="nx2" class="p" ${i<S.length-1?'':'disabled'}>다음 ›</button></div>`;
+</div></div>
+ <div class="mv"><div class="rate" role="group" aria-label="얼마나 외웠나요?"><button data-r="0">몰랐어요<small class="s">오늘 복습</small></button><button data-r="1">헷갈려요<small class="s">내일 복습</small></button><button data-r="2">알아요<small class="s">${GAP[Math.min(6,(st.c[h.c]?.b||0)+1)]}일 뒤 복습</small></button></div><button id="pv" ${i?'':'disabled'}>‹ 이전</button><span id="ps">${i+1} / ${S.length}</span><button id="nx2" class="p" ${i<S.length-1?'':'disabled'}>다음 ›</button></div>`;
  $('#pl').onclick=()=>play(h);if(h.n)$('#gl').onclick=()=>play(h);$('#pv').onclick=()=>go(-1);$('#nx2').onclick=()=>go(1);
  app.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.set==='due';if(v===!!rev)return;rev=v?due():null;cur=rev?rev[0]:null;draw();scrollTo(0,0)});
  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{mark(h.c,+b.dataset.r);if(!go(1))draw()});
