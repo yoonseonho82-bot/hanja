@@ -1,5 +1,8 @@
-const {chromium}=require('playwright'),fs=require('fs'),R=__dirname+'/../';
-(async()=>{const f=fs.readFileSync(R+'pwa/fonts/serif-600.woff2').toString('base64'),b=await chromium.launch();
-await Promise.all([['icon-192',192,.72],['icon-512',512,.72],['icon-180',180,.72],['icon-mask',512,.56]].map(async([n,s,k])=>{const p=await b.newPage({viewport:{width:s,height:s}}),q=s*k,o=(s-q)/2,l=Math.max(1.5,s/110);
-await p.setContent(`<style>@font-face{font-family:H;src:url(data:font/woff2;base64,${f})}body{margin:0;background:#c4281c}svg{display:block}</style><svg width="${s}" height="${s}"><g fill="none" stroke="#fff" stroke-width="${l}"><rect x="${o}" y="${o}" width="${q}" height="${q}"/><path opacity=".45" stroke-dasharray="${s/40}" d="M${s/2} ${o}v${q}M${o} ${s/2}h${q}"/></g><text x="${s/2}" y="${s/2}" dy=".36em" text-anchor="middle" font-family="H" font-size="${q*.9}" fill="#fff">字</text></svg>`);
-await p.evaluate(()=>document.fonts.load('40px H','字').then(()=>document.fonts.ready));await p.screenshot({path:R+'pwa/'+n+'.png'})}));await b.close()})();
+// app icon: 범이 on mint. icon-mask keeps the face inside the circle that some phones cut out.
+const {chromium}=require('playwright'),fs=require('fs'),R=__dirname+'/../',BG='#a8e0d1'; // the tail is left out: it would be cut off at the edge
+const art=require(R+'pal/beom.js')('open','smile','down').replace(/<ellipse[^>]*fill="#0002"\/>/,'').replace(/<path d="M66 190[\s\S]*?(?=<ellipse cx="80")/,'');
+if(art.includes('M66 190'))throw Error('tail');
+(async()=>{const b=await chromium.launch();
+await Promise.all([['icon-192',192,1],['icon-512',512,1],['icon-180',180,1],['icon-mask',512,.76]].map(async([n,s,k])=>{const p=await b.newPage({viewport:{width:s,height:s}});
+await p.setContent(`<body style="margin:0;background:${BG};overflow:hidden"><div style="position:absolute;width:512px;height:512px;transform-origin:0 0;transform:scale(${s/512}) translate(${256*(1-k)}px,${k<1?66:0}px) scale(${k})"><div style="position:absolute;left:-62px;top:-20px;width:640px">${art}</div></div>`);
+await p.screenshot({path:R+'pwa/'+n+'.png'})}));await b.close()})();

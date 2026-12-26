@@ -31,7 +31,7 @@ assert 'fonts.googleapis' not in s
 for f in S.glob('*.json'):shutil.copy(f,O)
 shutil.copytree(S/'pal',O/'pal')
 for f in('ARPHICPL.TXT','OFL-plex.txt','OFL-serif.txt','OFL-jua.txt'):shutil.copy(F/f,O/'licenses')
-(O/'manifest.webmanifest').write_text(json.dumps(dict(name='급수한자 학습장',short_name='한자 학습장',description='한자 급수시험 8급부터 2급까지 익히는 학습 앱',lang='ko',start_url='./',scope='./',display='standalone',background_color='#c4281c',theme_color='#c4281c',icons=[dict(src='icon-192.png',sizes='192x192',type='image/png'),dict(src='icon-512.png',sizes='512x512',type='image/png'),dict(src='icon-mask.png',sizes='512x512',type='image/png',purpose='maskable')]),ensure_ascii=False,indent=1))
+(O/'manifest.webmanifest').write_text(json.dumps(dict(name='급수한자 학습장',short_name='한자 학습장',description='한자 급수시험 8급부터 2급까지 익히는 학습 앱',lang='ko',start_url='./',scope='./',display='standalone',background_color='#a8e0d1',theme_color='#a8e0d1',icons=[dict(src='icon-192.png',sizes='192x192',type='image/png'),dict(src='icon-512.png',sizes='512x512',type='image/png'),dict(src='icon-mask.png',sizes='512x512',type='image/png',purpose='maskable')]),ensure_ascii=False,indent=1))
 # ---- fonts: only the characters the app uses, renamed (Reserved Font Name)
 cs=set(map(chr,range(32,127)))|set(s)
 for f in S.glob('*.json'):
