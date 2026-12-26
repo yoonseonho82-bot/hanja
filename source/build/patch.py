@@ -349,6 +349,70 @@ s=s.replace("</style>",""".plate #br{pointer-events:auto;min-height:40px;margin:
 #bs{width:min(560px,100vw);max-width:none;max-height:85vh;overflow:auto;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink)}#bs::backdrop{background:#0008}#bs h2{font-size:26px;margin:0 0 4px}#bs h3{margin:12px 0 6px}#bs>.p{width:100%;margin-top:14px}.bh{display:flex;gap:16px;align-items:center}.bh>svg,.bh>.hj{flex:none;width:92px;font-size:80px;line-height:1.1}.bh p{margin:0}
 @media(prefers-reduced-motion:no-preference){#bs[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(60px);opacity:.3}}}
 </style>""",1)
+# ---- 설명 영상 (data: film.js -> film-g8.json; add a level to FILMS when its file exists)
+r('<dialog id="bs"></dialog>','<dialog id="bs"></dialog><dialog id="film" aria-label="설명 영상"></dialog>')
+r(' <h3>시험에 나올 만한 단어</h3>${words(h)}',' ${FILMS.includes(h.lv)?`<button class="p bw" id="mv">영상으로 보기</button>`:\'\'}\n <h3>시험에 나올 만한 단어</h3>${words(h)}')
+r("$('#pl').onclick=()=>play(h);if(on())","$('#pl').onclick=()=>play(h);if($('#mv'))$('#mv').onclick=()=>film(h);if(on())")
+r("const foot=(h,i,S)=>",r"""const FILMS=['g8'],film=(()=>{
+const NAVY='#2b2f55',RED='#cf3526',BLUE='#1f66b5',FD={},d=$('#film'),q=s=>d.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)');
+let h,f,D,A,B,bb,si=0,t=0,run=false,last=0,raf=0,quiz=0,spoke=1,heard=false,tok=0,snd=true;try{snd=localStorage.getItem('hanja-film-snd')!=='0'}catch{}
+const path=(p,c)=>`<path d="${p}" fill="none" stroke="${c}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 2"/>`;
+const word=(h,col=()=>NAVY,only=()=>true)=>`<g transform="translate(16 22) scale(.36)">${Array.from({length:h.n},(_,i)=>only(i)?shape(h,i,col(i)):'').join('')}</g>`;
+const smooth=p=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;for(let k=0;k<8;k++){const u=k/8,g=j=>.5*(2*b[j]+(c[j]-a[j])*u+(2*a[j]-5*b[j]+4*c[j]-e[j])*u*u+(3*b[j]-a[j]-3*c[j]+e[j])*u**3);o.push([g(0),g(1)])}}o.push(p.at(-1));return o};
+const even=(p,n=40)=>{const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return Array.from({length:n+1},(_,k)=>{const s=L.at(-1)*k/n;let i=1;while(i<L.length-1&&L[i]<s)i++;const u=(s-L[i-1])/((L[i]-L[i-1])||1);return[0,1].map(j=>p[i-1][j]+(p[i][j]-p[i-1][j])*u)})};
+const at=(t,a,b)=>{const p=Math.min(1,Math.max(0,(t-a)/(b-a)));return calm.matches?+(p>0):p*p*(3-2*p)};
+const op=(s,v)=>{const e=q(s);e.setAttribute('opacity',v.toFixed(3));e.style.display=v<.004?'none':''};
+const has=(k,i)=>f.p[k][0].includes(i.toString(36));
+function build(){
+ const end=`<g class="fe" opacity="0"><rect width="400" height="400" fill="#fff"/><g transform="translate(92 -6) scale(.54)">${word(h,i=>f.p?has(0,i)?RED:BLUE:NAVY)}</g><text x="200" y="262" font-size="54" text-anchor="middle" fill="${NAVY}">${f.n}</text><rect x="30" y="288" width="340" height="88" rx="22" fill="#fff3d6"/><text x="200" y="328" font-size="30" text-anchor="middle" fill="${NAVY}">${f.w[0]} <tspan class="hj">${[...f.w[1]].map(x=>x===h.c?`<tspan fill="${RED}">${x}</tspan>`:x).join('')}</tspan></text><text x="200" y="358" font-size="19" text-anchor="middle" fill="#5c5b72">${f.w[2]}</text></g>`,s=q('svg');
+ if(!f.p){A=f.o.map(p=>even(f.sm?smooth(p):p));B=h.l.map(p=>even(p.slice(1).split('L').map(z=>{const[x,y]=z.split(' ').map(Number);return[x*.36+16,346-y*.36]})));
+  s.innerHTML=`<rect width="400" height="400" fill="#fff"/><g class="f1">${D.p[h.c]}</g><g class="f2">${A.map(()=>path('M0 0',NAVY)).join('')}</g><g class="f3" opacity="0">${word(h)}</g>${end}`}
+ else{s.innerHTML=`<rect width="400" height="400" fill="#fff"/><clipPath id="fc"><rect width="400" height="400" rx="60"/></clipPath>`+f.p.map((p,k)=>`<g class="c${k}" opacity="0"><g clip-path="url(#fc)">${D.p[p[1]]}</g></g><g class="t${k}" opacity="0">${word(h,()=>k?BLUE:RED,i=>has(k,i))}</g><text class="l${k}" y="384" font-size="25" text-anchor="middle" fill="${k?BLUE:RED}" opacity="0">${(f.s?['뜻: ','소리: '][k]:'')+p[2]}</text>`).join('')+`<text class="pl" x="200" y="300" font-size="50" text-anchor="middle" fill="${NAVY}" opacity="0">+</text><g class="st" opacity="0">${D.p['s'+h.c]}</g>${end}`;
+  bb=[0,1].map(k=>q('.t'+k).getBBox())}}
+function paint(){const s=si;
+ if(!f.p){op('.f1',s===0?at(t,0,.5):s===1?1-.72*at(t,0,.7):s===2?.28*(1-at(t,.1,.9)):0);
+  const m=s<2?0:s===2?at(t,.3,1.9):1;op('.f2',s===1?1:s===2?1-at(t,2.1,2.5):0);op('.f3',s===2?at(t,1.8,2.3):s>2?1:0);
+  if(s===1||s===2)[...q('.f2').children].forEach((e,i)=>{const n=1.9/A.length,k=s===1?at(t,.4+i*n,.4+(i+1)*n):1;e.setAttribute('d','M'+A[i].map((p,j)=>p.map((v,z)=>(v+(B[i][j][z]-v)*m).toFixed(1)).join(' ')).join('L'));e.setAttribute('stroke-width',15+(A.length>9?3:11)*m);e.setAttribute('stroke-dashoffset',1-k);e.style.opacity=+(k>0)})}
+ else{const two=s===0?0:s===1?at(t,0,.6):1,j=s<2?0:s===2?at(t,.2,1.3):1,gone=1-at(j,0,.3);
+  for(const k of[0,1]){const on=k?(s===0?0:s===1?at(t,.4,1):1):(s===0?at(t,0,.5):1),low=!k&&s===0?at(t,.5,1.1):on,flip=bb[0].x>bb[1].x+60?-1:1,cx=k?200+100*flip:200-100*flip*two,b=bb[k],z=Math.min(1.1,(h.k?112:130)/Math.max(b.width,b.height)),u=.5-.07*two;
+   q('.c'+k).setAttribute('transform',`translate(${cx-200*u} ${10+(.5-u)*220}) scale(${u})`);op('.c'+k,on*(1-at(j,0,.5)));
+   q('.t'+k).setAttribute('transform',`translate(${(cx-(b.x+b.width/2)*z)*(1-j)} ${(292-(b.y+b.height/2)*z)*(1-j)}) scale(${z+(1-z)*j})`);op('.t'+k,s>2?0:low);
+   q('.l'+k).setAttribute('x',cx);op('.l'+k,low*gone)}
+  op('.pl',(s===1?at(t,.4,1):s?1:0)*gone);op('.st',s===3?at(t,0,.5):s>3?1:0)}
+ op('.fe',s===f.a.length-1?at(t,0,.5):0)}
+const min=()=>(f.p?[2.4,2.6,2.8,2.6,2.8]:[2.2,3.2,3.4,3])[si],need=()=>Math.max(min(),f.a[si].length*.155+.7),face=k=>{q('.ff').innerHTML=pic(k)};
+const hush=()=>{tok++;try{speechSynthesis.cancel()}catch{}},stop=()=>{run=false;hush();cancelAnimationFrame(raf)};
+function speak(){const me=++tok;spoke=0;if(!snd||!('speechSynthesis'in window)){spoke=1;return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(f.a[si]),v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));u.lang='ko-KR';u.pitch=1.15;if(v)u.voice=v;
+ u.onstart=()=>{heard=true;if(me===tok)q('.fn').textContent=''};u.onend=u.onerror=()=>{if(me===tok)spoke=1};film.u=u;speechSynthesis.speak(u)}catch{spoke=1}
+ setTimeout(()=>{if(me===tok&&!heard){spoke=1;q('.fn').textContent='이 기기에서는 소리가 나오지 않아 자막으로 보여 드립니다.'}},1800)}
+const bar=()=>d.querySelectorAll('.fb0 i').forEach((e,i)=>e.style.width=(quiz||i<si?100:i>si?0:Math.min(100,t/need()*100))+'%');
+const btns=()=>{q('.b1').textContent=quiz?'다시 보기':run?'멈춤':'이어 보기';q('.b2').textContent=snd?'소리 끄기':'소리 켜기';q('.b3').textContent=quiz===2?'공부 계속하기':'닫기';q('.b3').classList.toggle('p',quiz===2);d.classList.toggle('still',!run)};
+function scene(i){si=i;t=0;quiz=0;run=true;q('.fq').innerHTML='';q('.fc').textContent=f.a[i];q('svg').setAttribute('aria-label',f.n+' 설명 '+(i+1));face(i===f.a.length-1?'joy':i%2?'ok':'brush');paint();bar();btns();speak();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+function tick(n){if(!run)return;t+=Math.min(.1,Math.max(0,n-last)/1000);last=n;paint();bar();if(t>=(spoke?snd&&heard?Math.max(min(),need()*.8):need():need()*2.2))return si<f.a.length-1?scene(si+1):ask();raf=requestAnimationFrame(tick)}
+function ask(){stop();quiz=1;face('hmm');bar();btns();const last=f.n.charCodeAt(f.n.length-1);q('svg').innerHTML=D.p[(f.p?'s':'')+h.c];q('svg').setAttribute('aria-label',f.n+' 그림');q('.fc').textContent=`맞혀 볼까요? '${f.n}'${(last-0xac00)%28?'은':'는'} 어느 글자일까요?`;
+ const o=mix([h,...mix(Object.keys(D.f).filter(c=>c!==h.c)).slice(0,2).map(c=>by[c])]);q('.fq').innerHTML=o.map((x,i)=>`<button aria-label="${i+1}번 글자"><svg viewBox="0 0 400 400" aria-hidden="true">${word(x,()=>'currentColor')}</svg></button>`).join('');
+ [...q('.fq').children].forEach((b,i)=>b.onclick=()=>{if(quiz===2)return;if(o[i]===h){b.className='ok';quiz=2;face('joy');q('.fc').textContent='맞았어요! '+f.n+'.';btns()}else{b.disabled=true;q('.fc').textContent='아깝다! 다시 골라 보세요.'}})}
+const again=i=>{if(quiz)build();scene(i)};
+d.onclose=stop;d.onclick=e=>{if(e.target===d)d.close()};document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){stop();btns()}});try{speechSynthesis.getVoices()}catch{}
+return async x=>{if(!FD[x.lv])try{const r=await fetch('film-'+x.lv+'.json');if(!r.ok)throw 0;FD[x.lv]=await r.json()}catch{return tell('영상을 불러오지 못했습니다','인터넷 연결을 확인하고 다시 눌러 주세요.',[['닫기']])}
+ if(d.open)return;h=x;D=FD[x.lv];f=D.f[x.c];quiz=0;
+ d.innerHTML=`<div class="fb0">${f.a.map((_,i)=>`<button aria-label="${i+1}번째 장면"><span><i></i></span></button>`).join('')}</div><svg viewBox="0 0 400 400" role="img"></svg><div class="fs"><p class="fc"></p><span class="ff"></span></div><div class="fq"></div><div class="fr0"><button class="b1"></button><button class="b2"></button><button class="b3"></button></div><p class="fn s"></p>`;
+ d.querySelectorAll('.fb0 button').forEach((b,i)=>b.onclick=()=>again(i));q('.b1').onclick=()=>{if(quiz)again(0);else if(run){stop();btns()}else scene(si)};
+ q('.b2').onclick=()=>{snd=!snd;try{localStorage.setItem('hanja-film-snd',snd?'1':'0')}catch{}if(!snd){hush();spoke=1;q('.fn').textContent=''}else if(run)speak();btns()};q('.b3').onclick=()=>d.close();
+ d.showModal();d.scrollTop=0;build();scene(0)}})();
+const foot=(h,i,S)=>""")
+s=s.replace("</style>","""#film{width:min(560px,100vw);max-width:none;max-height:97vh;overflow:auto;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink)}#film::backdrop{background:#000a}
+.fb0{display:flex;gap:5px}.fb0 button{flex:1;min-height:40px;padding:0;border:0!important;background:none!important;box-shadow:none!important}.fb0 span{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.fb0 i{display:block;height:100%;width:0;background:var(--red)}
+#film>svg{display:block;width:100%;max-height:54vh;border-radius:22px;background:#fff}#film svg text:not(.hj){font-family:"IBM Plex Sans KR",sans-serif;font-weight:700}[data-pal] #film svg text:not(.hj){font-family:"Hanja Round","IBM Plex Sans KR",sans-serif;font-weight:400}#film svg .hj{font-family:"Noto Serif KR",serif;font-weight:600}
+.fs{display:flex;align-items:center;gap:6px;min-height:100px;margin:6px 0}.fc{flex:1;margin:0;padding:10px 14px;border-radius:16px;background:var(--tint);font-size:20px;line-height:1.4;word-break:keep-all}.ff .fr{display:block;width:90px;height:auto}
+.fq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fq button{padding:4px;margin-bottom:8px}.fq svg{display:block;width:min(100%,92px);margin:auto}.fq .ok{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}.fq :disabled{opacity:.35}.fr0{display:flex;gap:8px}.fr0 button{flex:1;padding-inline:4px}#film .b3.p{background:var(--red);border-color:var(--red);color:#fff}.fn{margin:6px 0 0}.fn:empty{display:none}
+#film .a{transform-box:fill-box;transform-origin:center}#film.still .a{animation-play-state:paused!important}
+@media(prefers-reduced-motion:no-preference){#film[open]{animation:up .2s ease-out}#film .drift{animation:fdr 5s ease-in-out infinite alternate}#film .spin{animation:fsp 16s linear infinite}#film .bob{animation:fbo 1s ease-in-out infinite alternate}#film .sway{animation:fsw 1.6s ease-in-out infinite alternate}#film .flow{animation:ffl 1.2s linear infinite}#film .beat{animation:fbe .7s ease-in-out infinite alternate}#film .dl{transform-origin:left;animation:fdo 2.2s ease-in-out infinite alternate}#film .dr{transform-origin:right;animation:fdo 2.2s ease-in-out infinite alternate}}
+@keyframes fdr{to{transform:translateX(18px)}}@keyframes fsp{to{transform:rotate(360deg)}}@keyframes fbo{to{transform:translateY(-9px)}}@keyframes fsw{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}@keyframes ffl{to{stroke-dashoffset:-60}}@keyframes fbe{to{transform:scale(1.07)}}@keyframes fdo{to{transform:scaleX(.72)}}
+@media(max-width:350px){#film{padding:4px 10px 8px}#film>svg{max-height:46vh}.fs{min-height:84px;margin:4px 0}.fc{font-size:17px;padding:8px 12px}.ff .fr{width:70px}.fq svg{width:60px}.fq button{margin-bottom:6px}}
+@media(max-height:520px) and (min-width:600px){#film[open]{width:min(900px,100vw);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-content:start}.fb0{grid-column:1/-1}#film>svg{grid-row:2/7;max-height:76vh}.fs{min-height:84px}.fq svg{width:60px}}
+</style>""",1)
 import shutil,pathlib
 shutil.rmtree('../site/pal',ignore_errors=True);shutil.copytree('../pal/img','../site/pal')
 open('../site/index.html','w').write(s)

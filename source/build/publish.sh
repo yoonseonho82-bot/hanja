@@ -10,9 +10,10 @@ node pwatest.js > "$T/pwa" 2>&1 &
 node due.js > "$T/due" 2>&1 &
 node pal.js > "$T/pal" 2>&1 &
 PAL=beom node busu.js > "$T/busu" 2>&1 &
+PAL=meok node filmtest.js > "$T/film" 2>&1 &
 wait
 grep -hE "ERR|DUE|FAIL|Error" "$T"/* || true
-[ "$(cat "$T"/* | grep -cE "(ERR|DUE) none")" = 16 ] || { echo "시험 실패: 올리지 않았습니다. 기록: $T"; exit 1; }
+[ "$(cat "$T"/* | grep -cE "(ERR|DUE) none")" = 17 ] || { echo "시험 실패: 올리지 않았습니다. 기록: $T"; exit 1; }
 rm -rf ../../fonts ../../pal
 cp -r ../pwa/. ../../
 echo "앱을 저장소 맨 위에 복사했습니다. 이제 commit과 push를 하면 됩니다."
