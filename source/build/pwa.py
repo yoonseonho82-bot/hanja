@@ -13,7 +13,7 @@ r('content="width=device-width,initial-scale=1">','''content="width=device-width
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#151211">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="한자 학습장">''')
-face=''.join(f'@font-face{{font-family:"{n}";font-weight:{w};font-display:swap;src:url(fonts/{f}.woff2) format("woff2")}}' for n,w,f in[('Hanja Sans',400,'sans-400'),('Hanja Sans',500,'sans-500'),('Hanja Sans',700,'sans-700'),('Hanja Serif',600,'serif-600')])
+face=''.join(f'@font-face{{font-family:"{n}";font-weight:{w};font-display:swap;src:url(fonts/{f}.woff2) format("woff2")}}' for n,w,f in[('Hanja Sans',400,'sans-400'),('Hanja Sans',500,'sans-500'),('Hanja Sans',700,'sans-700'),('Hanja Serif',600,'serif-600'),('Hanja Round','400 700','round')])
 r('<style>','<style>\n'+face)
 s=s.replace('"IBM Plex Sans KR"','"Hanja Sans"').replace('"Noto Serif KR"','"Hanja Serif"')
 r('</style>','''#bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;max-width:1120px;margin:auto;padding:8px max(16px,3vw);background:var(--tint)}#bar[hidden]{display:none}#bar span{flex:1 1 12em}
@@ -24,19 +24,20 @@ r('<p id="sync">학습 기록은 이 브라우저에 저장됩니다.</p>','''<p
 <div class="row" style="margin:0 0 10px"><button id="ex">기록 내보내기</button><button id="im">기록 불러오기</button><input type="file" id="imf" accept=".txt,.json,text/plain,application/json" hidden></div><p id="bk" role="status"></p>
 <p id="off">모든 급수를 이 기기에 저장하는 중입니다. 잠시만 앱을 열어 두세요.</p>''')
 s=re.sub(r'<a href="https://raw\.githubusercontent[^"]*">Arphic','<a href="licenses/ARPHICPL.TXT">Arphic',s)
-r('CC BY-SA 3.0</a>).</p>','CC BY-SA 3.0</a>). 글꼴: <a href="licenses/OFL-plex.txt">IBM Plex Sans KR</a>와 <a href="licenses/OFL-serif.txt">Noto Serif KR</a>에서 필요한 글자만 뽑아 이름을 바꿔 썼습니다(SIL OFL).</p>')
+r('CC BY-SA 3.0</a>).</p>','CC BY-SA 3.0</a>). 글꼴: <a href="licenses/OFL-plex.txt">IBM Plex Sans KR</a>, <a href="licenses/OFL-serif.txt">Noto Serif KR</a>, 주아체(<a href="licenses/OFL-jua.txt">Jua</a>)에서 필요한 글자만 뽑아 이름을 바꿔 썼습니다(SIL OFL).</p>')
 r('</body>',(P/'extra.html').read_text()+'</body>')
 assert 'fonts.googleapis' not in s
 (O/'index.html').write_text(s)
 for f in S.glob('*.json'):shutil.copy(f,O)
-for f in('ARPHICPL.TXT','OFL-plex.txt','OFL-serif.txt'):shutil.copy(F/f,O/'licenses')
+shutil.copytree(S/'pal',O/'pal')
+for f in('ARPHICPL.TXT','OFL-plex.txt','OFL-serif.txt','OFL-jua.txt'):shutil.copy(F/f,O/'licenses')
 (O/'manifest.webmanifest').write_text(json.dumps(dict(name='급수한자 학습장',short_name='한자 학습장',description='한자 급수시험 8급부터 2급까지 익히는 학습 앱',lang='ko',start_url='./',scope='./',display='standalone',background_color='#c4281c',theme_color='#c4281c',icons=[dict(src='icon-192.png',sizes='192x192',type='image/png'),dict(src='icon-512.png',sizes='512x512',type='image/png'),dict(src='icon-mask.png',sizes='512x512',type='image/png',purpose='maskable')]),ensure_ascii=False,indent=1))
 # ---- fonts: only the characters the app uses, renamed (Reserved Font Name)
 cs=set(map(chr,range(32,127)))|set(s)
 for f in S.glob('*.json'):
     if not f.stem.endswith('-s'):cs|=set(json.dumps(json.loads(f.read_text()),ensure_ascii=False))
 cs={c for c in cs if ord(c)>=32}
-tag=hashlib.sha256((''.join(sorted(cs))).encode()).hexdigest()[:12];CA=F/('cache-'+tag)
+tag=hashlib.sha256(('jua'+''.join(sorted(cs))).encode()).hexdigest()[:12];CA=F/('cache-'+tag)
 if not CA.exists():
     from fontTools.ttLib import TTFont
     from fontTools.subset import Subsetter,Options
@@ -53,7 +54,7 @@ if not CA.exists():
         f.flavor='woff2';f.save(CA/(out+'.woff2'))
         have=set(f.getBestCmap());return out,''.join(sorted(c for c in cs if ord(c) not in have))
     with ProcessPoolExecutor(4) as ex:
-        for n,m in ex.map(one,[('plex-Regular.ttf','sans-400','Hanja Sans'),('plex-Medium.ttf','sans-500','Hanja Sans'),('plex-Bold.ttf','sans-700','Hanja Sans'),('serif.ttf','serif-600','Hanja Serif')]):print(n,'missing',len(m),m[:60])
+        for n,m in ex.map(one,[('plex-Regular.ttf','sans-400','Hanja Sans'),('plex-Medium.ttf','sans-500','Hanja Sans'),('plex-Bold.ttf','sans-700','Hanja Sans'),('serif.ttf','serif-600','Hanja Serif'),('jua.ttf','round','Hanja Round')]):print(n,'missing',len(m),m[:60])
 for f in CA.glob('*.woff2'):shutil.copy(f,O/'fonts')
 subprocess.run(['node',str(R/'build/icon.js')],check=True)
 V={str(f.relative_to(O)):hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(O.rglob('*')) if f.is_file()}

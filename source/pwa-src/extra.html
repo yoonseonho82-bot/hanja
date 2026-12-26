@@ -32,7 +32,7 @@ navigator.storage?.persist?.().catch(()=>{});
 const RK=/^hanja-(g\d+)-v1$/,PK=/^hanja-pos-g\d+$/;
 $('#ex').onclick=async()=>{
  try{
-  const d={app:'hanja',v:1,saved:new Date().toISOString(),rec:{},pos:{}};
+  const d={app:'hanja',v:1,saved:new Date().toISOString(),rec:{},pos:{},days:JSON.parse(localStorage.getItem('hanja-days')||'[]')};
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(RK.test(k))d.rec[k]=JSON.parse(localStorage.getItem(k));else if(PK.test(k))d.pos[k]=localStorage.getItem(k)}
   const t=new Date(),name=`hanja-record-${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}.txt`,f=new File([JSON.stringify(d)],name,{type:'text/plain'});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});msg.textContent='기록 파일을 내보냈습니다.';return}catch(e){if(e.name==='AbortError'){msg.textContent='내보내기를 취소했습니다.';return}}}
@@ -53,6 +53,7 @@ $('#imf').onchange=async e=>{
    out.push([k,JSON.stringify({c,x})])}
   out.forEach(([k,v])=>localStorage.setItem(k,v));
   for(const k in d.pos||{})if(PK.test(k)&&!localStorage.getItem(k))localStorage.setItem(k,String(d.pos[k]).slice(0,4));
+  if(Array.isArray(d.days))localStorage.setItem('hanja-days',JSON.stringify([...new Set([...JSON.parse(localStorage.getItem('hanja-days')||'[]'),...d.days.filter(Number.isInteger)])].sort((a,b)=>a-b).slice(-400)));
   sessionStorage.setItem('hanja-im','1');location.reload();
  }catch{msg.textContent='이 파일은 불러올 수 없습니다. 이 앱에서 내보낸 "hanja-record" 파일을 골라 주세요.'}
 };

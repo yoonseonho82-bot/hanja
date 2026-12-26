@@ -225,4 +225,50 @@ r("route();window.claude?.hot?.snapshot","route();greet();document.addEventListe
 r('<footer class="s">','<dialog id="tell"></dialog>\n<footer class="s">')
 s=s.replace("</style>","""#tell{width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:0;border-radius:12px;padding:20px;background:var(--bg);color:var(--ink)}#tell::backdrop{background:#0009}#tell h2{font-size:22px;line-height:1.3;margin:0 0 8px}#tell button{display:block;width:100%;margin-top:8px}
 </style>""",1)
+# ---- study friends: 먹방울, 범이, 곰쌤 or the plain screen (pictures: ../pal/draw.js)
+s=s.replace("stroke=\"#ffffff70\" stroke-width=\"4\" fill=\"none\"><path d=\"M6 6H1018V1018H6Z\" stroke=\"#fff\"","stroke=\"currentColor\" stroke-width=\"4\" fill=\"none\"><path d=\"M6 6H1018V1018H6Z\"").replace('<path stroke-dasharray="18 18"','<path opacity=".44" stroke-dasharray="18 18"')
+s=s.replace("'#fff'","'currentColor'").replace('text-anchor="middle" fill="#fff"','text-anchor="middle" fill="currentColor"').replace('stroke="#fff" stroke-width="190"','stroke="currentColor" stroke-width="190"')
+r('<footer class="s">','<dialog id="pick" aria-labelledby="pkh"></dialog><div id="pop" aria-hidden="true"></div>\n<footer class="s"><p><button id="pb">공부 친구 바꾸기</button></p>')
+span("const tell=","const review=",r"""const PALS={meok:['먹방울','선비 갓','노란 목도리'],beom:['범이','임금 왕 목걸이','보자기 망토'],gom:['곰쌤','훈장님 모자','빨간 한자책']};
+let PAL=null;try{PAL=localStorage.getItem('hanja-pal')}catch{}if(PAL!=='none'&&!PALS[PAL])PAL=null;
+const on=()=>PALS[PAL],pic=(k,c='')=>on()?`<img class="fr ${c}" src="pal/${PAL}-${k}.webp" alt="">`:'';
+const tone=[...document.querySelectorAll('meta[name=theme-color]')].map(m=>[m,m.content]);
+const dress=()=>{const e=document.documentElement;if(on())e.dataset.pal=PAL;else delete e.dataset.pal;tone.forEach(([m,c])=>m.content=on()?'#fff8ea':c)};dress();
+const pickPal=then=>{const d=$('#pick');d.innerHTML=`<h2 id="pkh">누구랑 같이 공부할까요?</h2><div class="trio">${Object.entries(PALS).map(([k,v])=>`<button data-p="${k}" aria-pressed="${PAL===k}"><img src="pal/${k}-brush.webp" alt="">${v[0]}</button>`).join('')}</div><button data-p="none" aria-pressed="${PAL==='none'}">친구 없이 기본 화면으로</button><p class="s">나중에 언제든 바꿀 수 있고, 공부한 기록은 그대로입니다.</p>`;
+ d.querySelectorAll('button').forEach(b=>b.onclick=()=>{PAL=b.dataset.p;d.close()});
+ d.onclose=()=>{PAL??='none';try{localStorage.setItem('hanja-pal',PAL)}catch{}dress();draw();then?.()};d.showModal()};
+$('#pb').onclick=()=>pickPal();
+let popT;const pop=r=>{if(!on())return;const p=$('#pop');p.innerHTML=pic(['ok','hmm','joy'][r])+`<span>${['괜찮아요, 오늘 또 봐요','내일 다시 봐요','참 잘했어요!'][r]}</span>`;p.className='';void p.offsetWidth;p.className='go';clearTimeout(popT);popT=setTimeout(()=>p.className='',1400)};
+// 외움 = b>=3, as in the character list
+const known=()=>LV.reduce((n,l)=>{try{return n+Object.values(JSON.parse(localStorage.getItem(KEY(l.id)))?.c||{}).filter(v=>v.b>=3).length}catch{return n}},0),full=()=>H.every(h=>st.c[h.c]?.b>=3),wear=()=>full()?'p3':known()>=50?'p2':'brush';
+const DK='hanja-days',days=()=>{try{const a=JSON.parse(localStorage.getItem(DK));return Array.isArray(a)?a.filter(Number.isInteger):[]}catch{return[]}},stampDay=()=>{try{localStorage.setItem(DK,JSON.stringify([...new Set([...days(),day()])].sort((a,b)=>a-b).slice(-400)))}catch{}};
+const week=()=>{const t=day(),m=t-(t+3)%7,a=days();return`<div class="wk">${[...'월화수목금토일'].map((c,i)=>`<span>${c}<i class="${a.includes(m+i)?'hj on':''}" ${a.includes(m+i)?'role="img" aria-label="복습함"':''}>${a.includes(m+i)?'學':''}</i></span>`).join('')}</div>`};
+const goal=()=>{const n=known(),h=H.filter(x=>st.c[x.c]?.b>=3).length,[a,b,t]=n<50?[n,50,PALS[PAL][2]]:[h,H.length,L.n+' '+PALS[PAL][1]];return a>=b?`<p>${L.n}을 모두 외웠어요!</p>`:`<p>${t}까지 ${b-a}자 남았어요</p><progress max="${b}" value="${a}"></progress>`};
+const tell=(t,m,bs,k,x='')=>{const d=$('#tell');d.innerHTML=(k?pic(k):'')+`<h2>${t}</h2><p>${m}</p>`+x+bs.map(([b],i)=>`<button ${i?'':'class="p"'} data-i="${i}">${b}</button>`).join('');d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.close();bs[b.dataset.i][1]?.()});if(!d.open)d.showModal();d.scrollTop=0};
+""")
+r("['나중에 하기']])};","['나중에 하기']],'joy')};")
+r("rev=cur=null;draw();scrollTo(0,0)}]]);else tell(","rev=cur=null;draw();scrollTo(0,0)}]],'ok');else{stampDay();tell(")
+r("[['이어서 공부하기',()=>{rev=cur=null;draw();scrollTo(0,0)}]])};","[['이어서 공부하기',()=>{rev=cur=null;draw();scrollTo(0,0)}]],'stamp',on()?week()+goal():'')}};")
+r('<p class="mn">${h.m}</p>','<div class="say"><p class="mn">${h.m}</p>${on()?`<button class="fb" aria-label="공부 친구 바꾸기" title="공부 친구 바꾸기">${pic(wear())}</button>`:\'\'}</div>')
+r("$('#pl').onclick=()=>play(h);","$('#pl').onclick=()=>play(h);if(on())app.querySelector('.fb').onclick=()=>pickPal();")
+r("mark(h.c,+b.dataset.r);if","mark(h.c,+b.dataset.r);pop(+b.dataset.r);if")
+r("app.innerHTML=`<h2>${Q.length}문제 중","app.innerHTML=pic(bad.length>Q.length*.3?'ok':'joy','big')+`<h2>${Q.length}문제 중")
+r("""${d?`<p class="mn" style="margin-top:14px" role="status">""","""${d?`<div class="say" style="margin:14px 0 10px"><p class="mn" role="status">""")
+r("""<br>${q.n}</p><button class="p" id="nx">""","""<br>${q.n}</p>${pic(q.p===q.a?'joy':'ok')}</div><button class="p" id="nx">""")
+r("app.innerHTML=(exam.done?`<h2>","app.innerHTML=(exam.done?pic(s>=L.pass?'joy':'ok','big')+`<h2>")
+r("route();greet();document","route();PAL?greet():pickPal(greet);document")
+r("day()!==told&&!(view==='exam'&&exam)","day()!==told&&!$('#pick').open&&!(view==='exam'&&exam)")
+s=s.replace("</style>","""dialog{color:var(--ink)}#pick{width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;border:0;border-radius:20px;padding:20px 16px;background:#fff8ea;color:#2c3157;color-scheme:light;text-align:center}#pick::backdrop{background:#0009}#pick h2{font:400 26px/1.25 "Hanja Round","IBM Plex Sans KR",sans-serif;margin:0 0 14px}#pick button{border:3px solid transparent;border-radius:16px;width:100%;background:#fff}#pick .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}#pick .trio button{padding:10px 2px 8px;font:400 20px/1.3 "Hanja Round","IBM Plex Sans KR",sans-serif}#pick [data-p=meok]{background:#bfe3f5}#pick [data-p=beom]{background:#a8e0d1}#pick [data-p=gom]{background:#f9d27a}#pick [aria-pressed=true]{border-color:#2c3157}#pick img{display:block;width:100%;aspect-ratio:1;object-fit:contain;margin-bottom:4px}#pick p{margin:10px 0 0;color:#5d6079}
+.say{display:flex;align-items:center;gap:14px}.say .mn{flex:1;margin:0;position:relative}.fb{flex:none;padding:0;border:0;background:none}.say img{display:block;flex:none;width:clamp(92px,12vw,140px);height:auto}#tell>img{display:block;width:150px;margin:-4px auto 8px}img.big{display:block;width:170px;margin:12px 0 0}
+#pop{position:fixed;z-index:3;right:max(12px,3vw);bottom:134px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 16px;border:4px solid var(--pc);border-radius:20px;background:#fff;color:#2c3157;font-size:18px;visibility:hidden;opacity:0;pointer-events:none;flex-direction:row-reverse}#pop img{width:76px;height:auto}#pop.go{visibility:visible;opacity:1}
+@media(min-width:641px){#pop{bottom:84px}}@media(prefers-reduced-motion:no-preference){#pop.go{animation:pop 1.4s both}@keyframes pop{0%{opacity:0;transform:translateY(24px) scale(.9)}12%,82%{opacity:1;transform:none}100%{opacity:0}}}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0;text-align:center;font-size:14px}.wk i{display:grid;place-items:center;aspect-ratio:1;border:2px dashed var(--line);border-radius:8px;font-style:normal;font-size:19px;line-height:1}.wk .on{border:0;background:var(--red);color:#fff;transform:rotate(-5deg)}progress{display:block;width:100%;height:12px;margin:0 0 6px;border:0;border-radius:6px;background:#f1e4c8;overflow:hidden;appearance:none}progress::-webkit-progress-bar{background:#f1e4c8}progress::-webkit-progress-value{background:#e9a21c}progress::-moz-progress-bar{background:#e9a21c}
+:root[data-pal][data-pal]{color-scheme:light;--bg:#fff8ea;--ink:#2c3157;--soft:#5d6079;--line:#e9dcc0;--red:#d23a2c;--redt:#b8291c;--tint:#dcebfa;--pc:#bfe3f5}:root[data-pal][data-pal=beom]{--pc:#a8e0d1}:root[data-pal][data-pal=gom]{--pc:#f9d27a}
+[data-pal] :is(h1,h2,h3,.hun,nav a,.rate button,.mv>button,button.p,.pickset button,#lv,#tell button,#pop){font-family:"Hanja Round","IBM Plex Sans KR",sans-serif;font-weight:400}[data-pal] .rate small{font-family:"IBM Plex Sans KR",sans-serif}
+[data-pal] :is(button,select){border-radius:14px;background:#fff}[data-pal] button.p{background:var(--red)}[data-pal] nav a{border:0;border-radius:22px;padding-block:10px}[data-pal] nav a[aria-current]{background:var(--pc)}
+[data-pal] .plate{background:#fff;color:var(--ink);border:5px solid var(--pc);border-radius:24px}@media(max-width:640px){[data-pal] .plate{padding:8px 4px}[data-pal] .pi{inset:8px 10px auto}[data-pal] #pl{right:2px}}[data-pal] .plate button{background:none;border-color:var(--line);color:var(--ink)}[data-pal] .mn{border-radius:18px}[data-pal] .say .mn::after{content:"";position:absolute;right:-11px;top:50%;margin-top:-9px;border:solid transparent;border-width:9px 0 9px 12px;border-left-color:var(--tint)}
+[data-pal] .fb{background:none;border-radius:50%}[data-pal] .rate button{border:0;color:var(--ink)}[data-pal] .rate small{color:#4c4f68}[data-pal] [data-r="0"]{background:#ffd0ca}[data-pal] [data-r="1"]{background:#ffe69d}[data-pal] [data-r="2"]{background:#bfebd2}[data-pal] #nx2{background:var(--ink);border-color:var(--ink)}[data-pal] :is(#tell){border-radius:24px;text-align:center}[data-pal] .q{border-top:2px dashed var(--line)}[data-pal] #fs[aria-pressed=true]{background:var(--ink);color:#fff}
+</style>""",1)
+import shutil,pathlib
+shutil.rmtree('../site/pal',ignore_errors=True);shutil.copytree('../pal/img','../site/pal')
 open('../site/index.html','w').write(s)

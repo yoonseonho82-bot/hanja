@@ -8,8 +8,10 @@ n=0
 for g in "g8 g72 g7 g62 g6" "g52 g5 g42" "g4 g3" g32 g2; do n=$((n+1)); node test2.js $g > "$T/$n" 2>&1 & done
 node pwatest.js > "$T/pwa" 2>&1 &
 node due.js > "$T/due" 2>&1 &
+node pal.js > "$T/pal" 2>&1 &
 wait
 grep -hE "ERR|DUE|FAIL|Error" "$T"/* || true
-[ "$(cat "$T"/* | grep -cE "(ERR|DUE) none")" = 14 ] || { echo "시험 실패: 올리지 않았습니다. 기록: $T"; exit 1; }
+[ "$(cat "$T"/* | grep -cE "(ERR|DUE) none")" = 15 ] || { echo "시험 실패: 올리지 않았습니다. 기록: $T"; exit 1; }
+rm -rf ../../fonts ../../pal
 cp -r ../pwa/. ../../
 echo "앱을 저장소 맨 위에 복사했습니다. 이제 commit과 push를 하면 됩니다."
