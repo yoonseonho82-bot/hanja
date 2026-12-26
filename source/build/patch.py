@@ -211,4 +211,18 @@ s=s.replace("</style>",""".mv{position:fixed;inset:auto 0 0;padding-inline:max(1
 body:has(.mv){padding-bottom:76px}
 @media(max-width:640px){.mv{grid-template-columns:1fr auto 1fr;gap:7px 12px}.mv .rate{grid-column:1/-1;order:-1}body:has(.mv){padding-bottom:124px}}
 </style>""",1)
+
+# --- today's review: notice when the app opens (or comes back on a new day), and when the review list is finished
+r("function study(){","""const tell=(t,m,bs)=>{const d=$('#tell');d.innerHTML=`<h2>${t}</h2><p>${m}</p>`+bs.map(([b],i)=>`<button ${i?'':'class="p"'} data-i="${i}">${b}</button>`).join('');d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.close();bs[b.dataset.i][1]?.()});if(!d.open)d.showModal()};
+const review=async id=>{try{if(id!==L.id){await level(id);quiz=exam=null;mode='mix'}}catch{return}rev=due();if(!rev.length)rev=null;cur=rev?rev[0]:null;if(view==='study')draw();else location.hash='study';scrollTo(0,0)};
+let told=0;
+const greet=()=>{told=day();const a=LV.map(l=>{let n=0;try{n=Object.values(JSON.parse(localStorage.getItem(KEY(l.id)))?.c||{}).filter(v=>v.d<=told).length}catch{}return[l,n]}).filter(x=>x[1]);if(!a.length)return;
+ a.sort((x,y)=>(y[0].id===L.id)-(x[0].id===L.id));tell('오늘 복습할 글자가 '+a.reduce((n,x)=>n+x[1],0)+'자 있습니다','먼저 복습하고 새 글자를 보면 오래 기억에 남습니다.',[...a.map(([l,n])=>[l.n+' '+n+'자 복습하기',()=>review(l.id)]),['나중에 하기']])};
+const finish=()=>{const n=due().length;if(n)tell('아직 '+n+'자가 남았습니다','몰랐던 글자를 한 번 더 보세요.',[['다시 복습하기',()=>review(L.id)],['그만하기',()=>{rev=cur=null;draw();scrollTo(0,0)}]]);else tell('오늘 복습을 마쳤습니다',L.n+' 글자를 이어서 볼 수 있습니다.',[['이어서 공부하기',()=>{rev=cur=null;draw();scrollTo(0,0)}]])};
+function study(){""")
+r("if(!go(1))draw()})","if(!go(1)){draw();if(rev)finish()}})")
+r("route();window.claude?.hot?.snapshot","route();greet();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day()!==told&&!(view==='exam'&&exam)){if(view==='study')draw();greet()}});window.claude?.hot?.snapshot")
+r('<footer class="s">','<dialog id="tell"></dialog>\n<footer class="s">')
+s=s.replace("</style>","""#tell{width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:0;border-radius:12px;padding:20px;background:var(--bg);color:var(--ink)}#tell::backdrop{background:#0009}#tell h2{font-size:22px;line-height:1.3;margin:0 0 8px}#tell button{display:block;width:100%;margin-top:8px}
+</style>""",1)
 open('../site/index.html','w').write(s)

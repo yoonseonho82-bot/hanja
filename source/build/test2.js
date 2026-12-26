@@ -25,5 +25,5 @@ for(let k=0;k<3;k++){await p.click('#go');const q=await p.$$eval('.q',x=>x.map(q
  if(q.length!=={g8:50,g72:60,g7:70,g62:80,g6:90,g52:100,g5:100,g42:100,g4:100,g32:150,g3:150,g2:150}[lv])er.push('exam length '+q.length);if(!k){console.log(lv,'exam',q.length,await wide('exam'));fs.writeFileSync(S+lv+'-exam.txt',await p.innerText('#app'))}
  if(k<2)await p.click('#quit')}
 await p.evaluate(()=>document.querySelectorAll('[data-o="1"]').forEach(b=>b.click()));await p.click('#sub');console.log(lv,'score',await p.textContent('.score'));
-await p.reload();await p.waitForSelector('h3');console.log(lv,'persist',await p.$eval('#lv',x=>x.value),await p.$$eval('#app p',x=>x.at(-1)?.textContent),'cards',cards.length)
+await p.reload();await p.waitForSelector('h3');await p.evaluate(()=>document.querySelector('#tell').close());console.log(lv,'persist',await p.$eval('#lv',x=>x.value),await p.$$eval('#app p',x=>x.at(-1)?.textContent),'cards',cards.length)
 }catch(e){er.push(e.message.slice(0,300))}console.log(lv,'ERR',er.length?er:'none')}));await b.close();srv.close()})();

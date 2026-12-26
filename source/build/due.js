@@ -1,0 +1,14 @@
+// notice of today's review: only when something is due, per grade, new day while open, end of the list
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),S=require('./out.js');
+(async()=>{const srv=http.createServer((q,r)=>{const f=q.url==='/'?'index.html':q.url.slice(1).split('?')[0];try{const b=fs.readFileSync(__dirname+'/../pwa/'+f);r.setHeader('content-type',f.endsWith('json')?'application/json':f.endsWith('js')?'text/javascript':f.endsWith('html')?'text/html; charset=utf-8':'application/octet-stream');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(0);
+const er=[],ck=(n,v,x='')=>{console.log(v?'ok  ':'FAIL',n,x);if(!v)er.push(n)},b=await chromium.launch(),c=await b.newContext({viewport:{width:360,height:740},reducedMotion:'reduce'}),p=await c.newPage();p.on('pageerror',e=>er.push(e.message));
+const t0=new Date('2027-01-05T09:00:00');await p.clock.install({time:t0});const U='http://localhost:'+srv.address().port+'/',open=()=>p.$eval('#tell',d=>d.open),tx=()=>p.textContent('#tell'),ps=()=>p.textContent('#ps'),ch=()=>p.$eval('#gl',x=>x.getAttribute('aria-label')),go=async()=>{await p.goto(U);await p.waitForSelector('.hun');await p.waitForTimeout(100)};
+await go();ck('first use: no notice',!await open());
+for(const r of [0,1,2])await p.click(`[data-r="${r}"]`);await go();ck('same day: only the missed one',await open()&&/1자 있습니다/.test(await tx())&&/8급 1자/.test(await tx()));await p.click('#tell button:last-child');ck('later: keeps the place',!await open()&&await ps()==='4 / 50',await ps());
+await p.selectOption('#lv','g72');await p.waitForFunction(()=>!document.querySelector('#lv').disabled);await p.click('[data-r="1"]');await p.click('[data-r="1"]');
+// app left open overnight
+await p.clock.setFixedTime(new Date('2027-01-06T08:00:00'));await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));ck('next day, app still open',await open()&&/5자 있습니다/.test(await tx())&&/7급Ⅱ 2자 복습하기8급 3자/.test(await tx()),await tx());await p.waitForTimeout(100);await p.screenshot({path:S+'due1.png'});
+await p.click('#tell button >> nth=1');await p.waitForFunction(()=>document.querySelector('#lv').value==='g8');await p.waitForTimeout(150);ck('starts the other grade',await ps()==='1 / 3',await ps());
+await p.click('[data-r="2"]');await p.click('[data-r="2"]');await p.click('[data-r="0"]');ck('one still missed',await open()&&/1자가 남았/.test(await tx()));await p.click('#tell button >> nth=0');ck('again',await ps()==='1 / 1');await p.click('[data-r="2"]');ck('finished',await open()&&/마쳤습니다/.test(await tx()));await p.screenshot({path:S+'due2.png'});await p.click('#tell button');ck('back to where the new ones were',await ps()==='4 / 50',await ps());
+await go();ck('other grade still listed',/2자 있습니다/.test(await tx())&&!/8급 /.test(await tx()));
+console.log('DUE',er.length?er:'none');await b.close();srv.close()})().catch(e=>{console.log('DUE ERR',e.message);process.exit(1)})

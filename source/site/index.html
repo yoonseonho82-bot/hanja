@@ -64,9 +64,11 @@ footer{padding-block:32px;margin-top:32px;border-top:1px solid var(--line)}foote
 .mv .rate{margin:0;order:1}#pv{order:0}#ps{order:2}#nx2{order:3}.mv button{padding:4px 6px}.mv .rate button{line-height:1.2;font-size:15px}.mv .rate small{font-size:12px}
 body:has(.mv){padding-bottom:76px}
 @media(max-width:640px){.mv{grid-template-columns:1fr auto 1fr;gap:7px 12px}.mv .rate{grid-column:1/-1;order:-1}body:has(.mv){padding-bottom:124px}}
+#tell{width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:0;border-radius:12px;padding:20px;background:var(--bg);color:var(--ink)}#tell::backdrop{background:#0009}#tell h2{font-size:22px;line-height:1.3;margin:0 0 8px}#tell button{display:block;width:100%;margin-top:8px}
 </style></head><body>
 <header><h1>급수한자 학습장</h1><select id="lv" aria-label="급수 고르기"></select><nav aria-label="메뉴"><a href="#study">공부</a><a href="#list">한자표</a><a href="#quiz">퀴즈</a><a href="#exam">모의시험</a></nav><button id="fs" title="크게 보기" aria-label="크게 보기" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></header>
 <main id="app" aria-live="off"><p>한자 자료를 불러오는 중입니다.</p></main>
+<dialog id="tell"></dialog>
 <footer class="s"><p id="sync">학습 기록은 이 브라우저에 저장됩니다.</p>
 <p>배정한자와 훈음은 한국어문회 급수별 선정한자(<a href="https://github.com/rycont/hanja-grade-dataset">공개 정리본</a>)를 따랐습니다. 어원은 학설이 갈릴 수 있고, 암기법은 외우기 위해 지은 이야기입니다. 이 앱은 한국어문회와 관련이 없습니다.</p>
 <p>획순 자료: <a href="https://github.com/skishore/makemeahanzi">Make Me a Hanzi</a>(<a href="https://raw.githubusercontent.com/chanind/hanzi-writer-data/master/ARPHICPL.TXT">Arphic Public License</a>), 일부 글자는 <a href="https://kanjivg.tagaini.net">KanjiVG</a>(© Ulrich Apel, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>).</p></footer>
@@ -123,6 +125,12 @@ async function play(h){const me=++run,g=$('#gl')?.lastElementChild;if(!g)return;
 }
 const words=h=>h.w.map(([w,r,m,ex,g,o])=>`<div class="w"><p><b class="hj">${w}</b><b>${r}</b> · ${m}</p><p class="s">${g}${o?` (${o}: 윗급수 한자)`:''}</p><p>${ex.replace('{}',`<b>${r}</b>`)}</p></div>`).join('');
 
+const tell=(t,m,bs)=>{const d=$('#tell');d.innerHTML=`<h2>${t}</h2><p>${m}</p>`+bs.map(([b],i)=>`<button ${i?'':'class="p"'} data-i="${i}">${b}</button>`).join('');d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.close();bs[b.dataset.i][1]?.()});if(!d.open)d.showModal()};
+const review=async id=>{try{if(id!==L.id){await level(id);quiz=exam=null;mode='mix'}}catch{return}rev=due();if(!rev.length)rev=null;cur=rev?rev[0]:null;if(view==='study')draw();else location.hash='study';scrollTo(0,0)};
+let told=0;
+const greet=()=>{told=day();const a=LV.map(l=>{let n=0;try{n=Object.values(JSON.parse(localStorage.getItem(KEY(l.id)))?.c||{}).filter(v=>v.d<=told).length}catch{}return[l,n]}).filter(x=>x[1]);if(!a.length)return;
+ a.sort((x,y)=>(y[0].id===L.id)-(x[0].id===L.id));tell('오늘 복습할 글자가 '+a.reduce((n,x)=>n+x[1],0)+'자 있습니다','먼저 복습하고 새 글자를 보면 오래 기억에 남습니다.',[...a.map(([l,n])=>[l.n+' '+n+'자 복습하기',()=>review(l.id)]),['나중에 하기']])};
+const finish=()=>{const n=due().length;if(n)tell('아직 '+n+'자가 남았습니다','몰랐던 글자를 한 번 더 보세요.',[['다시 복습하기',()=>review(L.id)],['그만하기',()=>{rev=cur=null;draw();scrollTo(0,0)}]]);else tell('오늘 복습을 마쳤습니다',L.n+' 글자를 이어서 볼 수 있습니다.',[['이어서 공부하기',()=>{rev=cur=null;draw();scrollTo(0,0)}]])};
 function study(){
  if(!cur||by[cur]?.lv!==L.id){let p;try{p=localStorage.getItem(PK())}catch{}cur=by[p]?.lv===L.id?p:H[0].c}
  if(rev&&!rev.includes(cur))rev=null;
@@ -137,7 +145,7 @@ function study(){
  <div class="mv"><div class="rate" role="group" aria-label="얼마나 외웠나요?"><button data-r="0">몰랐어요<small class="s">오늘 복습</small></button><button data-r="1">헷갈려요<small class="s">내일 복습</small></button><button data-r="2">알아요<small class="s">${GAP[Math.min(6,(st.c[h.c]?.b||0)+1)]}일 뒤 복습</small></button></div><button id="pv" ${i?'':'disabled'}>‹ 이전</button><span id="ps">${i+1} / ${S.length}</span><button id="nx2" class="p" ${i<S.length-1?'':'disabled'}>다음 ›</button></div>`;
  $('#pl').onclick=()=>play(h);if(h.n)$('#gl').onclick=()=>play(h);$('#pv').onclick=()=>go(-1);$('#nx2').onclick=()=>go(1);
  app.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const v=b.dataset.set==='due';if(v===!!rev)return;rev=v?due():null;cur=rev?rev[0]:null;draw();scrollTo(0,0)});
- app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{mark(h.c,+b.dataset.r);if(!go(1))draw()});
+ app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{mark(h.c,+b.dataset.r);if(!go(1)){draw();if(rev)finish()}});
 }
 function go(n){const S=seq(),c=S[S.indexOf(cur)+n];if(!c)return false;cur=c;draw();scrollTo(0,0);
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#study').animate([{transform:`translateX(${n*48}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:170,easing:'ease-out'});return true}
@@ -226,7 +234,7 @@ async function boot(d){
  $('#lv').onchange=async e=>{const v=e.target.value;e.target.disabled=true;try{await level(v);quiz=exam=cur=rev=null;mode='mix';draw()}catch{e.target.value=L.id;$('#sync').textContent='그 급수의 자료를 불러오지 못했습니다. 다시 골라 주세요.'}e.target.disabled=false};
  const okq=q=>q?.q?.every?.(x=>by[x.c]);if(ok){if(okq(d.quiz))quiz=d.quiz;if(okq(d.exam))exam=d.exam;mode=KIND[d.mode]?d.mode:'mix';if(by[d.cur])cur=d.cur}
  addEventListener('hashchange',route);$('#fs').hidden=!document.fullscreenEnabled;$('#fs').onclick=async()=>{try{await(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'}))}catch{$('#fs').hidden=true}};
- document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement,b=$('#fs');b.title=f?'원래 크기':'크게 보기';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',f)});route();window.claude?.hot?.snapshot?.(()=>({v:2,lv:L.id,quiz,exam,mode,cur}));cloud().catch(()=>{});
+ document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement,b=$('#fs');b.title=f?'원래 크기':'크게 보기';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',f)});route();greet();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day()!==told&&!(view==='exam'&&exam)){if(view==='study')draw();greet()}});window.claude?.hot?.snapshot?.(()=>({v:2,lv:L.id,quiz,exam,mode,cur}));cloud().catch(()=>{});
 }
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }</script></body></html>
