@@ -186,7 +186,7 @@ const review=async id=>{try{if(id!==L.id){await level(id);quiz=exam=null;mode='m
 let told=0;
 const greet=()=>{told=day();const a=[BS,...LV].map(l=>{let n=0;try{n=Object.values(JSON.parse(localStorage.getItem(KEY(l.id)))?.c||{}).filter(v=>v.d<=told).length}catch{}return[l,n]}).filter(x=>x[1]);if(!a.length)return;
  a.sort((x,y)=>(y[0].id===L.id)-(x[0].id===L.id));tell('오늘 복습할 글자가 '+a.reduce((n,x)=>n+x[1],0)+'자 있습니다','먼저 복습하고 새 글자를 보면 오래 기억에 남습니다.',[...a.map(([l,n])=>[l.n+' '+n+(l===BS?'개':'자')+' 복습하기',()=>review(l.id)]),['나중에 하기']],'joy')};
-const finish=()=>{const n=due().length;if(n)tell('아직 '+n+'자가 남았습니다','몰랐던 글자를 한 번 더 보세요.',[['다시 복습하기',()=>review(L.id)],['그만하기',()=>{rev=cur=null;draw();scrollTo(0,0)}]],'ok');else{stampDay();tell('오늘 복습을 마쳤습니다',L.n+' 글자를 이어서 볼 수 있습니다.',[['이어서 공부하기',()=>{rev=cur=null;draw();scrollTo(0,0)}]],'stamp',on()?week()+goal():'')}};
+const finish=()=>{const n=due().length;if(n)tell('아직 '+n+(L===BS?'개가':'자가')+' 남았습니다','몰랐던 '+(L===BS?'부수를':'글자를')+' 한 번 더 보세요.',[['다시 복습하기',()=>review(L.id)],['그만하기',()=>{rev=cur=null;draw();scrollTo(0,0)}]],'ok');else{stampDay();tell('오늘 복습을 마쳤습니다',L.n+' 글자를 이어서 볼 수 있습니다.',[['이어서 공부하기',()=>{rev=cur=null;draw();scrollTo(0,0)}]],'stamp',on()?week()+goal():'')}};
 const FILMS=['g8'],film=(()=>{
 const NAVY='#2b2f55',RED='#cf3526',BLUE='#1f66b5',FD={},d=$('#film'),q=s=>d.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)');
 let h,f,D,A,B,bb,si=0,t=0,run=false,last=0,raf=0,quiz=0,snd=true;try{snd=localStorage.getItem('hanja-film-sound')!=='0'}catch{}
@@ -279,14 +279,14 @@ function busuStudy(){
   if(d)$('#bd').onclick=()=>review('busu');app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{bset=+b.dataset.n;cur=null;draw();scrollTo(0,0)});
   $('#bc').onclick=()=>{bset=at;cur=null;draw();scrollTo(0,0)};$('#bl').onclick=()=>location.hash='list';$('#b8').onclick=()=>toLevel('g8');if(on())app.querySelector('.fb').onclick=()=>pickPal();return}
  const S0=seq();if(!S0.includes(cur)){let p;try{p=localStorage.getItem(PK())}catch{}cur=S0.includes(p)?p:S0.find(c=>!st.c[c])||S0[0]}
- const h=by[cur],S=S0,i=S.indexOf(cur),z={...h,c:h.v,k:0};if(!rev)try{localStorage.setItem(PK(),cur)}catch{}
- app.innerHTML=`<div class="row pickset"><button id="bk0">‹ 부수 첫 화면</button><span>${rev?'복습':SETS[h.g3]}</span></div>
+ const h=by[cur],S=S0,i=S.indexOf(cur),d=due().length,z={...h,c:h.v,k:0};if(!rev)try{localStorage.setItem(PK(),cur)}catch{}
+ app.innerHTML=`<div class="row pickset"><button id="bk0" aria-label="부수 첫 화면으로">‹ 처음</button>${d||rev?`<button data-set="all" aria-pressed="${!rev}">${SETS[bset||h.g3]} 30</button><button data-set="due" aria-pressed="${!!rev}" ${d||rev?'':'disabled'}>복습 ${d}</button>`:`<span>${SETS[h.g3]} 30개</span>`}</div>
  <div id="study"><div class="plate"><div class="pi"><span>부수</span><span id="sn">${h.s}획</span></div><div class="ev">${h.e?`<span class="em" aria-hidden="true">${h.e}</span><b>→</b>`:''}${glyph(z)}</div><p class="hun">${hun(h)}</p><button id="pl">획순 보기</button></div>
  <div><div class="say"><p class="mn">${h.m}</p>${on()?`<button class="fb" aria-label="공부 친구 바꾸기" title="공부 친구 바꾸기">${pic(wear())}</button>`:''}</div>${forms(h)}
  <h3>이 부수가 든 글자 <span class="s">(2급까지 ${h.cnt}자)</span></h3>${exs(h)}</div></div>
  ${foot(h,i,S)}`;
- wire(z);$('#bk0').onclick=()=>{rev=cur=null;bset=0;draw();scrollTo(0,0)}}
-const setDone=()=>{const n=bset;tell(SETS[n]+' 30개를 다 봤어요','퀴즈로 확인해 볼까요?',[['부수 퀴즈 풀기',()=>{quiz=null;location.hash='quiz'}],n<3?[SETS[n+1]+' 이어서 하기',()=>toBusu(n+1)]:['부수 첫 화면으로',()=>toBusu(0)],['8급으로 가기',()=>toLevel('g8')]],'joy')};
+ wire(z);app.querySelector('[data-set="all"]')?.addEventListener('click',()=>{if(!bset)bset=h.g3},true);$('#bk0').onclick=()=>{rev=cur=null;bset=0;draw();scrollTo(0,0)}}
+const setDone=()=>{const n=bset,k=due().length;tell(SETS[n]+' 30개를 다 봤어요',k?'다시 볼 부수가 '+k+'개 있어요.':'퀴즈로 확인해 볼까요?',[...(k?[['부수 '+k+'개 복습하기',()=>review('busu')]]:[]),['부수 퀴즈 풀기',()=>{quiz=null;location.hash='quiz'}],n<3?[SETS[n+1]+' 이어서 하기',()=>toBusu(n+1)]:['부수 첫 화면으로',()=>toBusu(0)],['8급으로 가기',()=>toLevel('g8')]],'joy')};
 function busuList(){const cl=h=>!st.c[h.c]?'':st.c[h.c].b>=3?'b2':'b1';
  app.innerHTML=[1,2,3].map(n=>`<h2>${SETS[n]}</h2><div class="grid">${H.filter(h=>h.g3===n).map(h=>`<button class="${cl(h)}" data-c="${h.c}"><span class="hj">${h.v}</span><small>${hun(h)}</small></button>`).join('')}</div>`).join('')+`<h2>찾아보기</h2><p>자주 나오지 않는 부수입니다. 외우지 않아도 되고, 궁금할 때 눌러 보세요.</p><div class="grid">${BD.o.map(h=>`<button data-v="${h.v}"><span class="hj">${h.v}</span><small>${h.h}</small></button>`).join('')}</div>`;
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cur=b.dataset.c;bset=by[cur].g3;rev=null;try{localStorage.setItem(PK(),cur)}catch{}location.hash='study'});app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>sheet(b.dataset.v))}

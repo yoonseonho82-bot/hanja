@@ -306,14 +306,14 @@ function busuStudy(){
   if(d)$('#bd').onclick=()=>review('busu');app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{bset=+b.dataset.n;cur=null;draw();scrollTo(0,0)});
   $('#bc').onclick=()=>{bset=at;cur=null;draw();scrollTo(0,0)};$('#bl').onclick=()=>location.hash='list';$('#b8').onclick=()=>toLevel('g8');if(on())app.querySelector('.fb').onclick=()=>pickPal();return}
  const S0=seq();if(!S0.includes(cur)){let p;try{p=localStorage.getItem(PK())}catch{}cur=S0.includes(p)?p:S0.find(c=>!st.c[c])||S0[0]}
- const h=by[cur],S=S0,i=S.indexOf(cur),z={...h,c:h.v,k:0};if(!rev)try{localStorage.setItem(PK(),cur)}catch{}
- app.innerHTML=`<div class="row pickset"><button id="bk0">‹ 부수 첫 화면</button><span>${rev?'복습':SETS[h.g3]}</span></div>
+ const h=by[cur],S=S0,i=S.indexOf(cur),d=due().length,z={...h,c:h.v,k:0};if(!rev)try{localStorage.setItem(PK(),cur)}catch{}
+ app.innerHTML=`<div class="row pickset"><button id="bk0" aria-label="부수 첫 화면으로">‹ 처음</button>${d||rev?`<button data-set="all" aria-pressed="${!rev}">${SETS[bset||h.g3]} 30</button><button data-set="due" aria-pressed="${!!rev}" ${d||rev?'':'disabled'}>복습 ${d}</button>`:`<span>${SETS[h.g3]} 30개</span>`}</div>
  <div id="study"><div class="plate"><div class="pi"><span>부수</span><span id="sn">${h.s}획</span></div><div class="ev">${h.e?`<span class="em" aria-hidden="true">${h.e}</span><b>→</b>`:''}${glyph(z)}</div><p class="hun">${hun(h)}</p><button id="pl">획순 보기</button></div>
  <div><div class="say"><p class="mn">${h.m}</p>${on()?`<button class="fb" aria-label="공부 친구 바꾸기" title="공부 친구 바꾸기">${pic(wear())}</button>`:''}</div>${forms(h)}
  <h3>이 부수가 든 글자 <span class="s">(2급까지 ${h.cnt}자)</span></h3>${exs(h)}</div></div>
  ${foot(h,i,S)}`;
- wire(z);$('#bk0').onclick=()=>{rev=cur=null;bset=0;draw();scrollTo(0,0)}}
-const setDone=()=>{const n=bset;tell(SETS[n]+' 30개를 다 봤어요','퀴즈로 확인해 볼까요?',[['부수 퀴즈 풀기',()=>{quiz=null;location.hash='quiz'}],n<3?[SETS[n+1]+' 이어서 하기',()=>toBusu(n+1)]:['부수 첫 화면으로',()=>toBusu(0)],['8급으로 가기',()=>toLevel('g8')]],'joy')};
+ wire(z);app.querySelector('[data-set="all"]')?.addEventListener('click',()=>{if(!bset)bset=h.g3},true);$('#bk0').onclick=()=>{rev=cur=null;bset=0;draw();scrollTo(0,0)}}
+const setDone=()=>{const n=bset,k=due().length;tell(SETS[n]+' 30개를 다 봤어요',k?'다시 볼 부수가 '+k+'개 있어요.':'퀴즈로 확인해 볼까요?',[...(k?[['부수 '+k+'개 복습하기',()=>review('busu')]]:[]),['부수 퀴즈 풀기',()=>{quiz=null;location.hash='quiz'}],n<3?[SETS[n+1]+' 이어서 하기',()=>toBusu(n+1)]:['부수 첫 화면으로',()=>toBusu(0)],['8급으로 가기',()=>toLevel('g8')]],'joy')};
 function busuList(){const cl=h=>!st.c[h.c]?'':st.c[h.c].b>=3?'b2':'b1';
  app.innerHTML=[1,2,3].map(n=>`<h2>${SETS[n]}</h2><div class="grid">${H.filter(h=>h.g3===n).map(h=>`<button class="${cl(h)}" data-c="${h.c}"><span class="hj">${h.v}</span><small>${hun(h)}</small></button>`).join('')}</div>`).join('')+`<h2>찾아보기</h2><p>자주 나오지 않는 부수입니다. 외우지 않아도 되고, 궁금할 때 눌러 보세요.</p><div class="grid">${BD.o.map(h=>`<button data-v="${h.v}"><span class="hj">${h.v}</span><small>${h.h}</small></button>`).join('')}</div>`;
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cur=b.dataset.c;bset=by[cur].g3;rev=null;try{localStorage.setItem(PK(),cur)}catch{}location.hash='study'});app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>sheet(b.dataset.v))}
@@ -327,6 +327,7 @@ function busuQs(only){const s=bset||1,base=only?only.map(c=>by[c]):[...new Set([
 const hint=()=>{try{if(localStorage.getItem('hanja-busu-hi'))return;localStorage.setItem('hanja-busu-hi','1')}catch{return}tell('부수부터 배워 볼까요?','부수는 한자를 이루는 조각입니다. 먼저 익히면 처음 보는 글자도 뜻을 짐작할 수 있습니다. 위쪽 급수 고르기의 맨 위에서 언제든 열 수 있습니다.',[['부수 기초편 시작하기',()=>toBusu(1)],['나중에 하기']],'ok')};
 const start=()=>{greet();if(!$('#tell').open&&L!==BS)hint()};
 function list(){if(L===BS)return busuList();""")
+r("tell('아직 '+n+'자가 남았습니다','몰랐던 글자를","tell('아직 '+n+(L===BS?'개가':'자가')+' 남았습니다','몰랐던 '+(L===BS?'부수를':'글자를')+'")
 r("function newQuiz(only){","function newQuiz(only){if(L===BS){quiz={i:0,q:busuQs(only)};return}")
 r("const ask=q=>{const h=by[q.c];return ","const ask=q=>{const h=by[q.c];return q.k==='bm'||q.k==='br'?`<div class=\"bq\" role=\"img\" aria-label=\"${q.x}\">${mini(...BX[q.x])}</div>`:q.k==='bn'?`<p class=\"ask\"><span class=\"hj big\">${q.x}</span></p>`:")
 r("['read','mean','stroke'].includes(q.k)","['read','mean','stroke','bm','bn'].includes(q.k)")

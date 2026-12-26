@@ -21,6 +21,7 @@ async function main() {
   const rec = k => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), k);
   const shot = async n => { await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: S + 'busu-' + pal + '-' + n + '.png' }) };
   const tell = n => p.click('#tell button >> nth=' + n);
+  const say = t => p.click(`#tell button:has-text("${t}")`);
   const go = h => p.evaluate(h => { location.hash = h }, h);
 
   await p.clock.install({ time: new Date('2027-01-05T09:00:00') });
@@ -41,7 +42,7 @@ async function main() {
   const r1 = await rec('hanja-busu-v1');
   ck('own record', Object.keys(r1.c).length === 30 && !!r1.c['부水'] && !await rec('hanja-g8-v1'));
 
-  await tell(0); await p.waitForSelector('.op');
+  await say('퀴즈'); await p.waitForSelector('.op');
   const kinds = {};
   for (let k = 0; k < 12; k++) {
     for (let i = 0; i < 10; i++) {
@@ -70,6 +71,17 @@ async function main() {
   ck('look-up opens', !await open('#bs'));
   await go('exam'); await p.waitForSelector('#go'); ck('no exam for radicals', /퀴즈로/.test(await tx('#app')));
 
+  // the review button appears on the card as soon as one is not known, as in the grades
+  {
+    const q = await mk(), t = s => q.textContent(s); await q.goto(U); await q.waitForSelector('.hun'); await q.click('#tell button >> nth=0'); await q.waitForSelector('#bk0');
+    const none = !await q.$('[data-set]'); await q.click('[data-r="0"]'); const one = await t('[data-set="due"]'); await q.click('[data-r="1"]'); await q.click('[data-r="2"]'); await q.click('[data-r="0"]');
+    const two = await t('[data-set="due"]'); await q.screenshot({ path: S + 'busu-' + pal + '-review.png' }); await q.click('[data-set="due"]'); const r = await t('#ps'), on = await q.getAttribute('[data-set="due"]', 'aria-pressed');
+    await q.click('[data-set="all"]'); const back = await t('#ps'); await q.click('[data-set="due"]'); await q.click('[data-r="0"]'); await q.click('[data-r="2"]'); const again = await t('#tell');
+    await q.click('#tell button >> nth=0'); const left = await t('#ps'); await q.click('[data-r="2"]'); const end = await t('#tell'); await q.click('#tell button >> nth=0'); const last = [await t('#ps'), !await q.$('[data-set]')];
+    const got = [none, one, two, r, on, back, /아직 1개가/.test(again), left, /마쳤습니다/.test(end), ...last].join();
+    ck('review button on the card', got === 'true,복습 1,복습 2,1 / 2,true,5 / 30,true,1 / 1,true,5 / 30,true', got); await q.context().close();
+  }
+
   // stroke order on all 90 cards: every stroke is drawn, in order, and the whole character is back at the end
   const B = JSON.parse(fs.readFileSync(ROOT + 'busu-s.json')).p; let drawn = 0;
   await Promise.all([0, 1, 2].map(async s => {
@@ -95,9 +107,9 @@ async function main() {
     for (let i = 0; i < 30; i++) await p.click('[data-r="2"]');
     ck('set ' + n, /30개를 다 봤/.test(await tx('#tell')));
     if (n === 2) {
-      await tell(2); await p.waitForFunction(() => document.querySelector('#lv').value === 'g8' && document.querySelector('#br'));
+      await say('8급'); await p.waitForFunction(() => document.querySelector('#lv').value === 'g8' && document.querySelector('#br'));
       ck('on to 8급', /1 \/ 50/.test(await tx('#ps'))); await p.selectOption('#lv', 'busu');
-    } else await tell(1);
+    } else await say('첫 화면');
     await p.waitForSelector('.bst');
   }
   ck('90 recorded', Object.keys((await rec('hanja-busu-v1')).c).length === 90);
