@@ -350,6 +350,17 @@ s=s.replace("</style>",""".plate #br{pointer-events:auto;min-height:40px;margin:
 #bs{width:min(560px,100vw);max-width:none;max-height:85vh;overflow:auto;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink)}#bs::backdrop{background:#0008}#bs h2{font-size:26px;margin:0 0 4px}#bs h3{margin:12px 0 6px}#bs>.p{width:100%;margin-top:14px}.bh{display:flex;gap:16px;align-items:center}.bh>svg,.bh>.hj{flex:none;width:92px;font-size:80px;line-height:1.1}.bh p{margin:0}
 @media(prefers-reduced-motion:no-preference){#bs[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(60px);opacity:.3}}}
 </style>""",1)
+# ---- 복습 이어 하기: after one list the other lists are offered; the last review card has a working button
+r("const greet=()=>{told=day();const a=[BS,...LV].map(l=>{let n=0;try{n=Object.values(JSON.parse(localStorage.getItem(KEY(l.id)))?.c||{}).filter(v=>v.d<=told).length}catch{}return[l,n]}).filter(x=>x[1]);","const waiting=()=>{const t=day();return[BS,...LV].map(l=>{let n=0;try{n=Object.values(JSON.parse(localStorage.getItem(KEY(l.id)))?.c||{}).filter(v=>v.d<=t).length}catch{}return[l,n]}).filter(x=>x[1])},cnt=([l,n])=>n+(l===BS?'개':'자');\nconst greet=()=>{told=day();const a=waiting();")
+i=s.index("const finish=()=>{");j=s.index("\n",i)
+s=s[:i]+"""const finish=()=>{const n=due().length,o=waiting().filter(x=>x[0].id!==L.id),more=o.map((x,i)=>[x[0].n+' '+cnt(x)+(i||n?' 복습하기':' 이어서 복습하기'),()=>review(x[0].id)]),out=()=>{rev=cur=null;draw();scrollTo(0,0)};
+ if(n)tell('아직 '+cnt([L,n])+'가'+' 남았습니다','한 번 더 보고 헷갈려요나 알아요를 누르면 복습이 끝납니다.',[['다시 복습하기',()=>review(L.id)],...more,['그만하기',out]],'ok');
+ else{stampDay();if(o.length)tell(L.n+' 복습을 마쳤습니다','아직 '+o.map(x=>x[0].n+' '+cnt(x)).join(', ')+'가 남아 있습니다.',[...more,['복습은 그만하고 '+L.n+' 공부하기',out]],'joy');
+ else tell('오늘 복습을 모두 마쳤습니다',L.n+' 글자를 이어서 볼 수 있습니다.',[['이어서 공부하기',out]],'stamp',on()?week()+goal():'')}};"""+s[j:]
+r("await level(id);quiz=exam=null;mode='mix'}}catch{return}rev=due()","await level(id);quiz=exam=null;mode='mix'}}catch{return tell('자료를 불러오지 못했습니다','인터넷 연결을 확인하고 다시 눌러 주세요.',[['닫기']])}rev=due()")
+r("""<button id="nx2" class="p" ${i<S.length-1?'':'disabled'}>다음 ›</button>""","""<button id="nx2" class="p" ${i<S.length-1||rev?'':'disabled'}>${rev&&i===S.length-1?'복습 끝':'다음 ›'}</button>""")
+r("$('#nx2').onclick=()=>go(1);","$('#nx2').onclick=()=>{if(!go(1)&&rev)finish()};")
+
 # ---- 설명 영상 (data: film.js -> film-g8.json; add a level to FILMS when its file exists)
 r('<dialog id="bs"></dialog>','<dialog id="bs"></dialog><dialog id="film" aria-label="설명 영상"></dialog>')
 r(' <h3>시험에 나올 만한 단어</h3>${words(h)}',' ${FILMS.includes(h.lv)?`<button class="p bw" id="mv">영상으로 보기</button>`:\'\'}\n <h3>시험에 나올 만한 단어</h3>${words(h)}')
