@@ -354,12 +354,28 @@ s=s.replace("</style>",""".plate #br{pointer-events:auto;min-height:40px;margin:
 r("const greet=()=>{told=day();const a=[BS,...LV].map(l=>{let n=0;try{n=Object.values(JSON.parse(localStorage.getItem(KEY(l.id)))?.c||{}).filter(v=>v.d<=told).length}catch{}return[l,n]}).filter(x=>x[1]);","const waiting=()=>{const t=day();return[BS,...LV].map(l=>{let n=0;try{n=Object.values(JSON.parse(localStorage.getItem(KEY(l.id)))?.c||{}).filter(v=>v.d<=t).length}catch{}return[l,n]}).filter(x=>x[1])},cnt=([l,n])=>n+(l===BS?'개':'자');\nconst greet=()=>{told=day();const a=waiting();")
 i=s.index("const finish=()=>{");j=s.index("\n",i)
 s=s[:i]+"""const finish=()=>{const n=due().length,o=waiting().filter(x=>x[0].id!==L.id),more=o.map((x,i)=>[x[0].n+' '+cnt(x)+(i||n?' 복습하기':' 이어서 복습하기'),()=>review(x[0].id)]),out=()=>{rev=cur=null;draw();scrollTo(0,0)};
- if(n)tell('아직 '+cnt([L,n])+'가'+' 남았습니다','한 번 더 보고 헷갈려요나 알아요를 누르면 복습이 끝납니다.',[['다시 복습하기',()=>review(L.id)],...more,['그만하기',out]],'ok');
+ if(n)tell('아직 '+cnt([L,n])+'가'+' 남았습니다','한 번 더 보고 다음을 누르면 오늘 복습이 끝납니다.',[['다시 복습하기',()=>turn()],...more,['오늘은 여기까지',out]],'ok');
  else{stampDay();if(o.length)tell(L.n+' 복습을 마쳤습니다','아직 '+o.map(x=>x[0].n+' '+cnt(x)).join(', ')+'가 남아 있습니다.',[...more,['복습은 그만하고 '+L.n+' 공부하기',out]],'joy');
  else tell('오늘 복습을 모두 마쳤습니다',L.n+' 글자를 이어서 볼 수 있습니다.',[['이어서 공부하기',out]],'stamp',on()?week()+goal():'')}};"""+s[j:]
-r("await level(id);quiz=exam=null;mode='mix'}}catch{return}rev=due()","await level(id);quiz=exam=null;mode='mix'}}catch{return tell('자료를 불러오지 못했습니다','인터넷 연결을 확인하고 다시 눌러 주세요.',[['닫기']])}rev=due()")
-r("""<button id="nx2" class="p" ${i<S.length-1?'':'disabled'}>다음 ›</button>""","""<button id="nx2" class="p" ${i<S.length-1||rev?'':'disabled'}>${rev&&i===S.length-1?'복습 끝':'다음 ›'}</button>""")
-r("$('#nx2').onclick=()=>go(1);","$('#nx2').onclick=()=>{if(!go(1)&&rev)finish()};")
+r("await level(id);quiz=exam=null;mode='mix'}}catch{return}rev=due()","await level(id);quiz=exam=null;mode='mix'}}catch{return tell('자료를 불러오지 못했습니다','인터넷 연결을 확인하고 다시 눌러 주세요.',[['닫기']])}turn();if(rev)checks();scrollTo(0,0)};const gone=()=>{rev=due()")
+r("""<button id="nx2" class="p" ${i<S.length-1?'':'disabled'}>다음 ›</button>""","""<button id="nx2" class="p" ${i<S.length-1||rev?'':'disabled'}>${rev&&i===S.length-1?'복습 끝':'다음 ›'}${rev&&i<S.length-1?'<small>복습한 걸로 표시</small>':''}</button>""")
+r("$('#nx2').onclick=()=>go(1);","$('#nx2').onclick=()=>{if(rev)pass(cur);if(!go(1)&&rev)finish()};")
+# 다음 counts as reviewed (back tomorrow, level unchanged); today's list with check marks is kept in hanja-rev: {t:day,l:{level:{char:record before}}}
+i=s.index("const gone=()=>{");j=s.index("\n",i);s=s[:i].rstrip()+s[j:]
+r("const review=async id=>",r"""const RK='hanja-rev',today=()=>{let o;try{o=JSON.parse(localStorage.getItem(RK))}catch{}if(o?.t!==day()||!o.l)o={t:day(),l:{}};const m=o.l[L.id]??={};due().forEach(c=>m[c]??={...st.c[c]});try{localStorage.setItem(RK,JSON.stringify(o))}catch{}return m};
+const put=(c,v)=>{st.c[c]={...v,t:Date.now()};save(by[c].lv)},isDue=c=>st.c[c]?.d<=day(),pass=c=>{if(isDue(c))put(c,{...st.c[c],d:day()+1})};
+const turn=c=>{const m=Object.keys(today()).filter(c=>by[c]);rev=c?m:due();if(!rev.length)rev=null;cur=rev?c||rev[0]:null;if(view==='study')draw();else location.hash='study';scrollTo(0,0)};
+const checks=(y=0)=>{const m=today(),a=Object.keys(m).filter(c=>by[c]),k=a.filter(c=>!isDue(c)).length,u=L===BS?'개':'자',n=a.length-k,d=$('#tell');
+ tell(L.n+' 오늘 복습',a.length+u+' 가운데 <b>'+k+u+'</b> 했어요. 다 본 것은 동그라미를 눌러 표시하세요.',[n?['남은 '+n+u+' 차례로 보기',()=>turn()]:['복습 마치기',finish],[n?'여기까지 하고 공부하기':'닫기',()=>{rev=cur=null;draw();scrollTo(0,0)}]]);
+ d.querySelector('p').insertAdjacentHTML('afterend','<ul class="rl">'+a.map(c=>{const h=by[c],z=!isDue(c);return`<li class="${z?'z':''}"><button data-g="${c}"><span class="hj">${h.v||h.c}</span>${hun(h)}</button><button data-k="${c}" role="checkbox" aria-checked="${z}" aria-label="${hun(h)} 복습함">${z?'✓':''}</button></li>`}).join('')+'</ul>');
+ const l=d.querySelector('.rl');l.scrollTop=y;l.onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.k;if(c){isDue(c)?pass(c):put(c,m[c]);draw();checks(l.scrollTop);$('#tell').querySelector(`[data-k="${c}"]`).focus()}else{d.close();turn(b.dataset.g)}}};
+const review=async id=>""")
+r("rev=v?due():null;cur=rev?rev[0]:null;draw();scrollTo(0,0)});","if(v)turn();else{rev=cur=null;draw();scrollTo(0,0)}});if($('#rl'))$('#rl').onclick=()=>checks();")
+RL="복습 ${d}</button>"
+assert s.count(RL)==2,s.count(RL)
+s=s.replace(RL,RL+'<button id="rl">목록</button>')
+r("</style>",""".rl{list-style:none;margin:12px 0 4px;padding:0;max-height:44vh;overflow:auto;border-block:1px solid var(--line)}.rl li{display:flex;align-items:center;gap:8px;padding:4px 0}.rl li+li{border-top:1px solid var(--line)}#tell .rl button{margin:0;width:auto}#tell .rl [data-g]{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;padding:2px 8px;border:0;background:none;box-shadow:none;text-align:left;color:var(--ink)}.rl .hj{font-size:32px;line-height:1.2;width:38px;text-align:center}#tell .rl [data-k]{flex:none;width:44px;height:44px;min-height:0;padding:0;border:2px solid var(--line);border-radius:50%;background:none;font-size:22px;color:#fff}#tell .rl .z [data-k]{background:var(--ok);border-color:var(--ok)}.rl .z [data-g]{opacity:.55}#nx2 small{display:block;font-size:12px}
+</style>""")
 
 # ---- 설명 영상 (data: film.js -> film-g8.json; add a level to FILMS when its file exists)
 r('<dialog id="bs"></dialog>','<dialog id="bs"></dialog><dialog id="film" aria-label="설명 영상"></dialog>')
