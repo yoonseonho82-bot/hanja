@@ -278,7 +278,7 @@ const show=(t,b,f)=>{bar.replaceChildren();const s=document.createElement('span'
 // ---- install
 const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
 if(!app){
- if(/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV/i.test(ua))show('여기서는 설치할 수 없습니다. 메뉴에서 "다른 브라우저로 열기"를 눌러 주세요.');
+ if(/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV/i.test(ua))show(ios?'여기서는 설치할 수 없습니다. '+(/KAKAOTALK/i.test(ua)?'오른쪽 아래 ':'')+'공유 버튼에서 "Safari로 열기"를 눌러 주세요. 안 보이면 주소를 복사해 사파리에 붙여 넣으세요.':'여기서는 설치할 수 없습니다. 메뉴에서 "다른 브라우저로 열기"를 눌러 주세요.');
  else if(ios)show('설치하려면 공유 버튼을 누르고 "홈 화면에 추가"를 고르세요.');
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(!app)show('설치하면 주소창 없이 앱으로 열립니다.','앱 설치',async()=>{e.prompt();const r=await e.userChoice;if(r.outcome==='accepted')bar.hidden=true;else show('나중에 설치하려면 브라우저 메뉴에서 "앱 설치"나 "홈 화면에 추가"를 고르세요.')})});
