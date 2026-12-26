@@ -5,7 +5,7 @@ tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2, asr-models/sher
 import glob,json,os,re,subprocess,sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
-SID=0;S='../site/';SAY={}  # caption: other spelling, for lines that are misread
+SID=0;S='../site/';SAY={'글월은 글이에요. 문자 할 때 문이에요.':'그뤄른 그리에요. 문자 할 때 문이에요.'}  # caption: other spelling, for lines that are misread
 ko=lambda x:re.sub(r'[^가-힣]','',x)
 def dist(a,b):
     p=list(range(len(b)+1))
