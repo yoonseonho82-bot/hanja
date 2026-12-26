@@ -271,7 +271,7 @@ function busuStudy(){
   if(d)$('#bd').onclick=()=>review('busu');app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{bset=+b.dataset.n;cur=null;draw();scrollTo(0,0)});
   $('#bc').onclick=()=>{bset=at;cur=null;draw();scrollTo(0,0)};$('#bl').onclick=()=>location.hash='list';$('#b8').onclick=()=>toLevel('g8');if(on())app.querySelector('.fb').onclick=()=>pickPal();return}
  const S0=seq();if(!S0.includes(cur)){let p;try{p=localStorage.getItem(PK())}catch{}cur=S0.includes(p)?p:S0.find(c=>!st.c[c])||S0[0]}
- const h=by[cur],S=S0,i=S.indexOf(cur),z={...h,c:h.v};if(!rev)try{localStorage.setItem(PK(),cur)}catch{}
+ const h=by[cur],S=S0,i=S.indexOf(cur),z={...h,c:h.v,k:0};if(!rev)try{localStorage.setItem(PK(),cur)}catch{}
  app.innerHTML=`<div class="row pickset"><button id="bk0">‹ 부수 첫 화면</button><span>${rev?'복습':SETS[h.g3]}</span></div>
  <div id="study"><div class="plate"><div class="pi"><span>부수</span><span id="sn">${h.s}획</span></div><div class="ev">${h.e?`<span class="em" aria-hidden="true">${h.e}</span><b>→</b>`:''}${glyph(z)}</div><p class="hun">${hun(h)}</p><button id="pl">획순 보기</button></div>
  <div><div class="say"><p class="mn">${h.m}</p>${on()?`<button class="fb" aria-label="공부 친구 바꾸기" title="공부 친구 바꾸기">${pic(wear())}</button>`:''}</div>${forms(h)}

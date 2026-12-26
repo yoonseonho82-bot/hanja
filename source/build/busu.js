@@ -70,6 +70,23 @@ async function main() {
   ck('look-up opens', !await open('#bs'));
   await go('exam'); await p.waitForSelector('#go'); ck('no exam for radicals', /퀴즈로/.test(await tx('#app')));
 
+  // stroke order on all 90 cards: every stroke is drawn, in order, and the whole character is back at the end
+  const B = JSON.parse(fs.readFileSync(ROOT + 'busu-s.json')).p; let drawn = 0;
+  await Promise.all([0, 1, 2].map(async s => {
+    const q = await mk(); await q.goto(U); await q.waitForSelector('.hun'); await q.click('#tell button >> nth=0'); await q.waitForSelector('#bk0'); await q.click('#bk0'); await q.click(`[data-n="${s + 1}"]`);
+    for (let i = 0; i < 30; i++) {
+      await q.waitForSelector('#pl'); const n = B[s * 30 + i].g.length, name = B[s * 30 + i].c;
+      const o = await q.evaluate(async () => {
+        const real = setTimeout, seen = []; window.setTimeout = (f, t) => { if (t === 500) seen.push(document.querySelector('#sn').textContent + [...document.querySelectorAll('#gl > g:last-child path')].filter(p => p.getAttribute('opacity') === '1' && p.getBBox().width > 5).length); return real(f, t === 500 ? 0 : t) };
+        document.querySelector('#pl').click(); await new Promise(r => real(r, 120)); window.setTimeout = real; return seen;
+      });
+      if (o.length !== n || o.some((x, k) => x !== `${k + 1} / ${n}획${k + 1}`)) er.push('strokes ' + name + ' ' + o); else drawn++;
+      if (i < 29) await q.click('#nx2');
+    }
+    await q.context().close();
+  }));
+  ck('stroke order of all 90', drawn === 90, drawn);
+
   // the other sets, and on to 8급
   await go('study'); await p.waitForSelector('#ps'); await p.click('#bk0'); await p.waitForSelector('.bst'); await shot('home');
   ck('progress', /30 \/ 30/.test(await tx('.bst')));
