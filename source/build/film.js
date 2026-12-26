@@ -1,4 +1,4 @@
-// film-g8.json: pictures, captions, and old shapes of the short explanation films for 8급. Run: node film.js (after the level files change)
+// film-g8.json: pictures, captions, and old shapes of the short explanation films for 8급. Run: node film.js (after the level files change). Other levels: film-<level>.js
 const NAVY='#2b2f55';
 /* ---------- pictures, 400 x 400 ---------- */
 const line=(d,c,w=8,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
@@ -145,8 +145,11 @@ C.push(
  {c:'生',n:'날 생',w:['학생','學生','학교에서 배우는 사람'],a:['땅에서 새싹이 돋아나요.','새싹과 땅을 따라 그려요.',S1+'날 생!','태어나다, 살다라는 뜻도 있어요. 학생 할 때 생이에요.'],o:[[[75,95],[130,130],[196,190]],[[205,205],[290,165],[350,95]],[[150,262],[200,275],[250,262]],[[200,150],[200,318]],[[50,320],[350,320]]]},
  {c:'年',n:'해 년',w:['학년','學年','한 해씩 나눈 학교 과정'],a:['농부가 벼를 거두어 머리에 이고 와요.','벼와 사람을 따라 그려요.','한 번 거두면 한 해가 가요. 해 년!','학년 할 때 년이에요.'],o:[[[125,80],[150,135],[170,175]],[[290,75],[255,130],[232,172]],[[128,178],[272,178]],[[150,225],[172,258]],[[145,260],[255,260]],[[200,85],[200,345]]]}
 );
-const order=JSON.parse(require('fs').readFileSync(__dirname+'/../site/g8.json')).map(h=>h.c),F={},P={},same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
-if(!same(C.map(x=>x.c),order))throw Error('8급 글자와 다릅니다');
+// writes site/film-<level>.json; every character of the level, its stroke count, and its pictures are checked
+const write=(lv,C)=>{const read=f=>JSON.parse(require('fs').readFileSync(__dirname+'/../site/'+f)),order=read(lv+'.json').map(h=>h.c),S=read(lv+'-s.json'),F={},P={};
+if(C.length!==order.length||!order.every(c=>C.some(x=>x.c===c)))throw Error(lv+' 글자와 다릅니다: '+order.filter(c=>!C.some(x=>x.c===c)));
 for(const c of order){const {c:_,k,...x}=C.find(x=>x.c===c);F[c]=x;for(const k of x.p?[x.p[0][1],x.p[1][1],'s'+c]:[c]){if(!PIC[k])throw Error('그림 없음 '+k);P[k]=PIC[k]}
- const n=JSON.parse(require('fs').readFileSync(__dirname+'/../site/g8-s.json')).find(h=>h.c===c),m=(n.g||n.k).length;if(x.p?[...x.p[0][0]+x.p[1][0]].sort().join('')!==[...Array(m).keys()].map(i=>i.toString(36)).sort().join(''):x.o.length!==m)throw Error('획 수가 다릅니다 '+c);if(x.a.length!==(x.p?5:4))throw Error('장면 수 '+c)}
-require('fs').writeFileSync(__dirname+'/../site/film-g8.json',JSON.stringify({p:P,f:F}));console.log(order.length+'편',Math.round(JSON.stringify({p:P,f:F}).length/1024)+' KB');
+ const n=S.find(h=>h.c===c),m=(n.g||n.k).length;if(x.p?[...x.p[0][0]+x.p[1][0]].sort().join('')!==[...Array(m).keys()].map(i=>i.toString(36)).sort().join(''):x.o.length!==m)throw Error('획 수가 다릅니다 '+c);if(x.a.length!==(x.p?5:4))throw Error('장면 수 '+c);if(!x.w[1].includes(c))throw Error('단어 '+c)}
+const t=JSON.stringify({p:P,f:F});require('fs').writeFileSync(__dirname+`/../site/film-${lv}.json`,t);console.log(lv,order.length+'편',Math.round(t.length/1024)+' KB')};
+module.exports={NAVY,PIC,write,line,fill,bg,cloud,kid,tree,flag,voice,side,woman,ground,SKY,HOLD,house,sprout,wagon};
+if(require.main===module)write('g8',C);

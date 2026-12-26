@@ -7,7 +7,7 @@
 2. 고칩니다.
    - 단어, 예문, 암기법, 어원: `build/<급수>.txt` (쓰는 규칙은 `build/GUIDE.md`, `build/GUIDE2.md`) → `cd source/build && python3 -I build.py <급수>`
    - 부수편(이름, 설명, 그림, 보여 줄 글자): `build/busu.txt` → `cd source/build && python3 busu.py <makemeahanzi의 dictionary.txt>` (글자마다 부수에 해당하는 획도 여기서 뽑습니다)
-   - 설명 영상(그림, 문장, 옛 모양): `build/film.js` → `cd source/build && node film.js` (`site/film-g8.json`을 만듭니다. 다른 급수를 더하면 `patch.py`의 `FILMS`에도 적습니다)
+   - 설명 영상(그림, 문장, 옛 모양): `build/film.js` → `cd source/build && node film.js` (`site/film-g8.json`을 만듭니다. 7급Ⅱ는 `film-g72.js`. 다른 급수를 더하면 `patch.py`의 `FILMS`에도 적습니다)
    - 영상 목소리: 문장을 고친 뒤 `python3 voice.py g8 <모델 폴더>` (바뀐 문장만 다시 읽습니다. 받는 곳은 파일 첫머리에 있음)
    - 화면과 동작: `build/patch.py` (`build/v1.html`에 차례로 덧대어 `site/index.html`을 만듭니다)
    - 공부 친구(먹방울, 범이, 곰쌤) 그림: `pal/*.js` → `node source/pal/draw.js`
