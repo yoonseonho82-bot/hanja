@@ -24,11 +24,12 @@ r('<p id="sync">학습 기록은 이 브라우저에 저장됩니다.</p>','''<p
 <div class="row" style="margin:0 0 10px"><button id="ex">기록 내보내기</button><button id="im">기록 불러오기</button><input type="file" id="imf" accept=".txt,.json,text/plain,application/json" hidden></div><p id="bk" role="status"></p>
 <p id="off">모든 급수를 이 기기에 저장하는 중입니다. 잠시만 앱을 열어 두세요.</p>''')
 s=re.sub(r'<a href="https://raw\.githubusercontent[^"]*">Arphic','<a href="licenses/ARPHICPL.TXT">Arphic',s)
-r('CC BY-SA 3.0</a>).</p>','CC BY-SA 3.0</a>). 글꼴: <a href="licenses/OFL-plex.txt">IBM Plex Sans KR</a>, <a href="licenses/OFL-serif.txt">Noto Serif KR</a>, 주아체(<a href="licenses/OFL-jua.txt">Jua</a>)에서 필요한 글자만 뽑아 이름을 바꿔 썼습니다(SIL OFL).</p>')
+r('CC BY-SA 3.0</a>).</p>','CC BY-SA 3.0</a>). 글꼴: <a href="licenses/OFL-plex.txt">IBM Plex Sans KR</a>, <a href="licenses/OFL-serif.txt">Noto Serif KR</a>, 주아체(<a href="licenses/OFL-jua.txt">Jua</a>)에서 필요한 글자만 뽑아 이름을 바꿔 썼습니다(SIL OFL). 설명 영상의 목소리는 사람이 아니라 기계가 만든 소리입니다(Supertonic 3).</p>')
 r('</body>',(P/'extra.html').read_text()+'</body>')
 assert 'fonts.googleapis' not in s
 (O/'index.html').write_text(s)
 for f in S.glob('*.json'):shutil.copy(f,O)
+for f in S.glob('*.bin'):shutil.copy(f,O)
 shutil.copytree(S/'pal',O/'pal')
 for f in('ARPHICPL.TXT','OFL-plex.txt','OFL-serif.txt','OFL-jua.txt'):shutil.copy(F/f,O/'licenses')
 (O/'manifest.webmanifest').write_text(json.dumps(dict(name='급수한자 학습장',short_name='한자 학습장',description='한자 급수시험 8급부터 2급까지 익히는 학습 앱',lang='ko',start_url='./',scope='./',display='standalone',background_color='#a8e0d1',theme_color='#a8e0d1',icons=[dict(src='icon-192.png',sizes='192x192',type='image/png'),dict(src='icon-512.png',sizes='512x512',type='image/png'),dict(src='icon-mask.png',sizes='512x512',type='image/png',purpose='maskable')]),ensure_ascii=False,indent=1))

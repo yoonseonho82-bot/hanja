@@ -355,7 +355,8 @@ r(' <h3>시험에 나올 만한 단어</h3>${words(h)}',' ${FILMS.includes(h.lv)
 r("$('#pl').onclick=()=>play(h);if(on())","$('#pl').onclick=()=>play(h);if($('#mv'))$('#mv').onclick=()=>film(h);if(on())")
 r("const foot=(h,i,S)=>",r"""const FILMS=['g8'],film=(()=>{
 const NAVY='#2b2f55',RED='#cf3526',BLUE='#1f66b5',FD={},d=$('#film'),q=s=>d.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)');
-let h,f,D,A,B,bb,si=0,t=0,run=false,last=0,raf=0,quiz=0,spoke=1,heard=false,tok=0,snd=true;try{snd=localStorage.getItem('hanja-film-snd')!=='0'}catch{}
+let h,f,D,A,B,bb,si=0,t=0,run=false,last=0,raf=0,quiz=0,snd=true;try{snd=localStorage.getItem('hanja-film-sound')!=='0'}catch{}
+const au=new Audio(),HUSH='data:audio/mpeg;base64,//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV',clip=x=>D.v[x];au.preload='auto';au.muted=!snd;let url='';
 const path=(p,c)=>`<path d="${p}" fill="none" stroke="${c}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 2"/>`;
 const word=(h,col=()=>NAVY,only=()=>true)=>`<g transform="translate(16 22) scale(.36)">${Array.from({length:h.n},(_,i)=>only(i)?shape(h,i,col(i)):'').join('')}</g>`;
 const smooth=p=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;for(let k=0;k<8;k++){const u=k/8,g=j=>.5*(2*b[j]+(c[j]-a[j])*u+(2*a[j]-5*b[j]+4*c[j]-e[j])*u*u+(3*b[j]-a[j]-3*c[j]+e[j])*u**3);o.push([g(0),g(1)])}}o.push(p.at(-1));return o};
@@ -380,26 +381,24 @@ function paint(){const s=si;
    q('.l'+k).setAttribute('x',cx);op('.l'+k,low*gone)}
   op('.pl',(s===1?at(t,.4,1):s?1:0)*gone);op('.st',s===3?at(t,0,.5):s>3?1:0)}
  op('.fe',s===f.a.length-1?at(t,0,.5):0)}
-const min=()=>(f.p?[2.4,2.6,2.8,2.6,2.8]:[2.2,3.2,3.4,3])[si],need=()=>Math.max(min(),f.a[si].length*.155+.7),face=k=>{q('.ff').innerHTML=pic(k)};
-const hush=()=>{tok++;try{speechSynthesis.cancel()}catch{}},stop=()=>{run=false;hush();cancelAnimationFrame(raf)};
-function speak(){const me=++tok;spoke=0;if(!snd||!('speechSynthesis'in window)){spoke=1;return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(f.a[si]),v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));u.lang='ko-KR';u.pitch=1.15;if(v)u.voice=v;
- u.onstart=()=>{heard=true;if(me===tok)q('.fn').textContent=''};u.onend=u.onerror=()=>{if(me===tok)spoke=1};film.u=u;speechSynthesis.speak(u)}catch{spoke=1}
- setTimeout(()=>{if(me===tok&&!heard){spoke=1;q('.fn').textContent='이 기기에서는 소리가 나오지 않아 자막으로 보여 드립니다.'}},1800)}
+const min=()=>(f.p?[2.4,2.6,2.8,2.6,2.8]:[2.2,3.2,3.4,3])[si],need=()=>Math.max(min(),clip(f.a[si])[2]+.45),face=k=>{q('.ff').innerHTML=pic(k)};
+const note=x=>{q('.fn').textContent=x},stop=()=>{run=false;au.pause();cancelAnimationFrame(raf)};
+// the element is started inside the tap (iPhone allows later sounds only then); clips are blobs because Safari cannot stream them from the offline cache
+const sound=p=>{const me=url;p?.then(()=>{if(me===url)note('')},e=>{if(e.name!=='AbortError'&&me===url&&run&&snd)note('소리를 켜지 못했습니다. 아래 소리 버튼을 껐다가 다시 켜 보세요.')})};
+function speak(){const[o,n]=clip(f.a[si]);URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([D.b.slice(o,o+n)],{type:'audio/mpeg'}));au.src=url;sound(au.play())}
 const bar=()=>d.querySelectorAll('.fb0 i').forEach((e,i)=>e.style.width=(quiz||i<si?100:i>si?0:Math.min(100,t/need()*100))+'%');
 const btns=()=>{q('.b1').textContent=quiz?'다시 보기':run?'멈춤':'이어 보기';q('.b2').textContent=snd?'소리 끄기':'소리 켜기';q('.b3').textContent=quiz===2?'공부 계속하기':'닫기';q('.b3').classList.toggle('p',quiz===2);d.classList.toggle('still',!run)};
 function scene(i){si=i;t=0;quiz=0;run=true;q('.fq').innerHTML='';q('.fc').textContent=f.a[i];q('svg').setAttribute('aria-label',f.n+' 설명 '+(i+1));face(i===f.a.length-1?'joy':i%2?'ok':'brush');paint();bar();btns();speak();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
-function tick(n){if(!run)return;t+=Math.min(.1,Math.max(0,n-last)/1000);last=n;paint();bar();if(t>=(spoke?snd&&heard?Math.max(min(),need()*.8):need():need()*2.2))return si<f.a.length-1?scene(si+1):ask();raf=requestAnimationFrame(tick)}
-function ask(){stop();quiz=1;face('hmm');bar();btns();const last=f.n.charCodeAt(f.n.length-1);q('svg').innerHTML=D.p[(f.p?'s':'')+h.c];q('svg').setAttribute('aria-label',f.n+' 그림');q('.fc').textContent=`맞혀 볼까요? '${f.n}'${(last-0xac00)%28?'은':'는'} 어느 글자일까요?`;
+function tick(n){if(!run)return;t+=Math.min(.1,Math.max(0,n-last)/1000);last=n;paint();bar();if(t>=need()+(au.paused||au.ended||au.readyState<2?0:1.5))return si<f.a.length-1?scene(si+1):ask();raf=requestAnimationFrame(tick)}
+function ask(){stop();note('');quiz=1;face('hmm');bar();btns();const last=f.n.charCodeAt(f.n.length-1);q('svg').innerHTML=D.p[(f.p?'s':'')+h.c];q('svg').setAttribute('aria-label',f.n+' 그림');q('.fc').textContent=`맞혀 볼까요? '${f.n}'${(last-0xac00)%28?'은':'는'} 어느 글자일까요?`;
  const o=mix([h,...mix(Object.keys(D.f).filter(c=>c!==h.c)).slice(0,2).map(c=>by[c])]);q('.fq').innerHTML=o.map((x,i)=>`<button aria-label="${i+1}번 글자"><svg viewBox="0 0 400 400" aria-hidden="true">${word(x,()=>'currentColor')}</svg></button>`).join('');
  [...q('.fq').children].forEach((b,i)=>b.onclick=()=>{if(quiz===2)return;if(o[i]===h){b.className='ok';quiz=2;face('joy');q('.fc').textContent='맞았어요! '+f.n+'.';btns()}else{b.disabled=true;q('.fc').textContent='아깝다! 다시 골라 보세요.'}})}
 const again=i=>{if(quiz)build();scene(i)};
-d.onclose=stop;d.onclick=e=>{if(e.target===d)d.close()};document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){stop();btns()}});try{speechSynthesis.getVoices()}catch{}
-return async x=>{if(!FD[x.lv])try{const r=await fetch('film-'+x.lv+'.json');if(!r.ok)throw 0;FD[x.lv]=await r.json()}catch{return tell('영상을 불러오지 못했습니다','인터넷 연결을 확인하고 다시 눌러 주세요.',[['닫기']])}
- if(d.open)return;h=x;D=FD[x.lv];f=D.f[x.c];quiz=0;
+d.onclose=stop;d.onclick=e=>{if(e.target===d)d.close()};document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){stop();btns()}});return async x=>{if(d.open)return;au.src=HUSH;au.play().catch(()=>{});if(!FD[x.lv])try{const[a,v,b]=await Promise.all(['.json','-v.json','.bin'].map(async(e,i)=>{const r=await fetch('film-'+x.lv+e);if(!r.ok)throw 0;return i<2?r.json():r.arrayBuffer()}));FD[x.lv]={...a,v,b}}catch{return tell('영상을 불러오지 못했습니다','인터넷 연결을 확인하고 다시 눌러 주세요.',[['닫기']])}
+ if(d.open||!$('#mv'))return;h=x;D=FD[x.lv];f=D.f[x.c];quiz=0;
  d.innerHTML=`<div class="fb0">${f.a.map((_,i)=>`<button aria-label="${i+1}번째 장면"><span><i></i></span></button>`).join('')}</div><svg viewBox="0 0 400 400" role="img"></svg><div class="fs"><p class="fc"></p><span class="ff"></span></div><div class="fq"></div><div class="fr0"><button class="b1"></button><button class="b2"></button><button class="b3"></button></div><p class="fn s"></p>`;
- d.querySelectorAll('.fb0 button').forEach((b,i)=>b.onclick=()=>again(i));q('.b1').onclick=()=>{if(quiz)again(0);else if(run){stop();btns()}else scene(si)};
- q('.b2').onclick=()=>{snd=!snd;try{localStorage.setItem('hanja-film-snd',snd?'1':'0')}catch{}if(!snd){hush();spoke=1;q('.fn').textContent=''}else if(run)speak();btns()};q('.b3').onclick=()=>d.close();
+ d.querySelectorAll('.fb0 button').forEach((b,i)=>b.onclick=()=>again(i));q('.b1').onclick=()=>{if(quiz)again(0);else if(run){stop();btns()}else{run=true;if(!au.ended)sound(au.play());btns();last=performance.now();raf=requestAnimationFrame(tick)}};
+ q('.b2').onclick=()=>{snd=!snd;au.muted=!snd;try{localStorage.setItem('hanja-film-sound',snd?'1':'0')}catch{}note('');if(snd&&run&&au.paused&&!au.ended)sound(au.play());btns()};q('.b3').onclick=()=>d.close();
  d.showModal();d.scrollTop=0;build();scene(0)}})();
 const foot=(h,i,S)=>""")
 s=s.replace("</style>","""#film{width:min(560px,100vw);max-width:none;max-height:97vh;overflow:auto;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink)}#film::backdrop{background:#000a}
