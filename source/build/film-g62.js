@@ -120,7 +120,7 @@ Object.assign(PIC,{
 const S1='반듯하게 쓰면, ',B='둘이 만나서 ',I='이렇게 외워 봐요. ',bat=t=>(t.charCodeAt(t.length-1)-0xac00)%28>0,ye=t=>t+(bat(t)?'이에요':'예요');
 const say=(w,x)=>`${w[0]} 할 때 ${ye(x)}.`,last=n=>n.at(-1);
 // sound films: x = the part with the meaning, y = the part with the sound, both [strokes,picture or sound,label,place]
-const S=(c,n,w,x,y,d,more='')=>({c,n,s:1,w,p:[x.slice(0,3),[y[0],y[1],y[1]]],a:[`${x[3]}은 ${ye(x[2])}. 뜻을 맡아요.`,`${y[2]}은 ${y[1]} 하고 읽어요. ${y[1]===last(n)?'소리를 맡아요.':last(n)+'하고 소리가 비슷해요.'}`,B+n+'!'+more,d,say(w,last(n))]});
+const S=(c,n,w,x,y,d,more='')=>({c,n,s:1,w,p:[x.slice(0,3),[y[0],y[1],y[1]]],a:[`${x[3]}은 ${ye(x[2])}. 뜻을 맡아요.`,`${y[2]}${bat(y[2])?'은':'는'} ${y[1]} 하고 읽어요. ${y[1]===last(n)?'소리를 맡아요.':last(n)+'하고 소리가 비슷해요.'}`,B+n+'!'+more,d,say(w,last(n))]});
 const M=(c,n,w,x,y,a,end)=>({c,n,w,p:[x,y],a:[...a,end||say(w,last(n))]});
 const O=(c,n,w,a,o,x={})=>({c,n,w,a:[...a.slice(0,3),(a[3]||'')+say(w,last(n))],...x,o});
 const L='왼쪽',R='오른쪽',U='위쪽',D='아래쪽';
