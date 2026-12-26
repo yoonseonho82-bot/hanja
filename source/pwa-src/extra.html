@@ -29,7 +29,7 @@ if('serviceWorker'in navigator){
 }else off.textContent='이 브라우저에서는 인터넷 없이 쓸 수 없습니다.';
 navigator.storage?.persist?.().catch(()=>{});
 // ---- move the study record between devices
-const RK=/^hanja-(g\d+)-v1$/,PK=/^hanja-pos-g\d+$/;
+const RK=/^hanja-(g\d+|busu)-v1$/,PK=/^hanja-pos-(g\d+|busu)$/;
 $('#ex').onclick=async()=>{
  try{
   const d={app:'hanja',v:1,saved:new Date().toISOString(),rec:{},pos:{},days:JSON.parse(localStorage.getItem('hanja-days')||'[]')};
@@ -48,7 +48,7 @@ $('#imf').onchange=async e=>{
   const out=[];
   for(const k in d.rec){if(!RK.test(k))continue;
    const a=JSON.parse(localStorage.getItem(k)||'null')||{},b=d.rec[k]||{},c={...a.c};
-   for(const h in b.c||{}){const v=b.c[h];if([...h].length===1&&v&&Number.isFinite(v.t)&&!(c[h]?.t>=v.t))c[h]=v}
+   for(const h in b.c||{}){const v=b.c[h];if([...h].length===(k==='hanja-busu-v1'?2:1)&&v&&Number.isFinite(v.t)&&!(c[h]?.t>=v.t))c[h]=v}
    const x=[...new Map([...(Array.isArray(a.x)?a.x:[]),...(Array.isArray(b.x)?b.x:[])].filter(q=>Number.isFinite(q?.t)&&Number.isFinite(q?.s)).map(q=>[q.t,q])).values()].sort((p,q)=>p.t-q.t).slice(-30);
    out.push([k,JSON.stringify({c,x})])}
   out.forEach(([k,v])=>localStorage.setItem(k,v));

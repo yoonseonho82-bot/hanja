@@ -217,7 +217,7 @@ r("function study(){","""const tell=(t,m,bs)=>{const d=$('#tell');d.innerHTML=`<
 const review=async id=>{try{if(id!==L.id){await level(id);quiz=exam=null;mode='mix'}}catch{return}rev=due();if(!rev.length)rev=null;cur=rev?rev[0]:null;if(view==='study')draw();else location.hash='study';scrollTo(0,0)};
 let told=0;
 const greet=()=>{told=day();const a=LV.map(l=>{let n=0;try{n=Object.values(JSON.parse(localStorage.getItem(KEY(l.id)))?.c||{}).filter(v=>v.d<=told).length}catch{}return[l,n]}).filter(x=>x[1]);if(!a.length)return;
- a.sort((x,y)=>(y[0].id===L.id)-(x[0].id===L.id));tell('오늘 복습할 글자가 '+a.reduce((n,x)=>n+x[1],0)+'자 있습니다','먼저 복습하고 새 글자를 보면 오래 기억에 남습니다.',[...a.map(([l,n])=>[l.n+' '+n+'자 복습하기',()=>review(l.id)]),['나중에 하기']])};
+ a.sort((x,y)=>(y[0].id===L.id)-(x[0].id===L.id));tell('오늘 복습할 글자가 '+a.reduce((n,x)=>n+x[1],0)+'자 있습니다','먼저 복습하고 새 글자를 보면 오래 기억에 남습니다.',[...a.map(([l,n])=>[l.n+' '+n+(l===BS?'개':'자')+' 복습하기',()=>review(l.id)]),['나중에 하기']])};
 const finish=()=>{const n=due().length;if(n)tell('아직 '+n+'자가 남았습니다','몰랐던 글자를 한 번 더 보세요.',[['다시 복습하기',()=>review(L.id)],['그만하기',()=>{rev=cur=null;draw();scrollTo(0,0)}]]);else tell('오늘 복습을 마쳤습니다',L.n+' 글자를 이어서 볼 수 있습니다.',[['이어서 공부하기',()=>{rev=cur=null;draw();scrollTo(0,0)}]])};
 function study(){""")
 r("if(!go(1))draw()})","if(!go(1)){draw();if(rev)finish()}})")
@@ -277,6 +277,77 @@ r("function go(n){","""function hold(b){let t;const off=()=>{clearTimeout(t);b.c
  b.onpointerup=b.onpointercancel=b.onpointerleave=off;b.oncontextmenu=e=>e.preventDefault()}
 function go(n){""")
 s=s.replace("</style>","""#pv{position:relative;overflow:hidden;line-height:1.15;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#pv small{display:block;font-size:12px;color:var(--soft);font-family:"IBM Plex Sans KR",sans-serif}#pv::after{content:"";position:absolute;inset:0;background:var(--ok);opacity:.3;transform:scaleX(0);transform-origin:left;pointer-events:none}#pv.hold::after{transform:none;transition:transform .38s linear .12s}
+</style>""",1)
+# ---- 부수편 (data: busu.txt -> busu.py)
+i=s.index('<div class="mv"><div class="rate"');j=s.index("`;",i);mv=s[i:j];s=s[:i]+"${foot(h,i,S)}"+s[j:]
+i=s.index("\n $('#pl').onclick=()=>play(h);");j=s.index("\n}\n",i);ev=s[i:j];s=s[:i]+"\n wire(h);"+s[j:]
+assert ev.count("if(rev)finish()")==1
+assert ev.count("mark(h.c,")==1
+ev=ev.replace("mark(h.c,","mark(cur,").replace("if(rev)finish()","if(rev)finish();else if(L===BS)setDone()").replace("$('#pl').onclick=()=>play(h);if(on())","if($('#br'))$('#br').onclick=()=>sheet(h.r,h.c);$('#pl').onclick=()=>play(h);if(on())")
+r("function study(){","const foot=(h,i,S)=>`"+mv+"`;\nfunction wire(h){"+ev+"\n}\nfunction study(){if(L===BS)return busuStudy();")
+r("const PK=()=>'hanja-pos-'+L.id,seq=()=>rev||H.map(h=>h.c);",r"""const BS={id:'busu',n:'부수'},SETS=['','기초편','기본편','도전편'],BV={};let BD=null,BX={},bset=0;
+const PK=()=>'hanja-pos-'+L.id,seq=()=>rev||(L===BS?H.filter(h=>h.g3===bset):H).map(h=>h.c);
+const busuData=async()=>{if(BD)return;const[a,b]=await Promise.all(['busu.json','busu-s.json'].map(async f=>{const r=await fetch(f);if(!r.ok)throw 0;return r.json()}));
+ a.p.forEach((h,i)=>{h.lv='busu';h.g=b.p[i].g;h.l=b.p[i].l;by[h.c]=BV[h.v]=h});a.o.forEach(h=>BV[h.v]=h);BX=b.x;BD=a;let o;try{o=JSON.parse(localStorage.getItem(KEY('busu')))}catch{}put('busu',clean(o,'busu'))};""")
+r("const glyph=h=>","""const mini=(g,rad)=>`<svg viewBox="0 0 1024 1024" aria-hidden="true">${g.map((d,i)=>`<path transform="translate(0 900) scale(1 -1)" d="${d}" fill="${rad.includes(i.toString(36))?'var(--redt)':'currentColor'}"/>`).join('')}</svg>`;
+const glyph=h=>""")
+r("function list(){",r"""const forms=h=>h.f?.length?`<div class="fm"><span class="hj">${h.v}</span><b>→</b><span class="hj rd">${h.f[0][0]}</span><p>${h.f[0][1].replace(/면$/,'면 이 모양')}</p></div>`:'';
+const exs=h=>`<div class="ex">${h.x.map(([c,t])=>`<div>${BX[c]?mini(...BX[c]):`<span class="hj">${c}</span>`}<small>${t}</small></div>`).join('')}</div>`;
+const toBusu=async n=>{try{await level('busu')}catch{return}rev=cur=quiz=exam=null;bset=n;if(view==='study')draw();else location.hash='study';scrollTo(0,0)};
+const toLevel=async id=>{try{await level(id)}catch{return}rev=cur=quiz=exam=null;bset=0;mode='mix';if(view==='study')draw();else location.hash='study';scrollTo(0,0)};
+async function sheet(v,c){v=v.normalize('NFKC');try{await busuData()}catch{return}const h=BV[v],d=$('#bs'),w=c&&by[c],m=BX[c]||(w&&w.g&&!w.k&&BD.r[c]?[w.g,BD.r[c]]:0);if(!h)return;
+ d.innerHTML=`<div class="bh">${m?mini(...m):`<span class="hj">${v}</span>`}<div><h2>${m?`<span class="hj">${v}</span> `:''}${h.m?hun(h):h.h}</h2><p>${h.m||'이 부수를 쓰는 글자를 모았어요.'}</p></div></div>${forms(h)}<h3>이 부수가 든 글자</h3>${exs(h)}<button class="p">닫기</button>`;d.querySelector('.p').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.showModal();d.scrollTop=0}
+const seen=n=>H.filter(h=>h.g3===n&&st.c[h.c]).length;
+function busuStudy(){
+ if(!rev&&!bset){const d=due().length;let p;try{p=by[localStorage.getItem(PK())]}catch{}const at=p?.g3||1;
+  app.innerHTML=`<h2>한자 부수</h2><div class="say"><p class="mn">부수를 알면 처음 보는 글자도 뜻을 짐작할 수 있어요!</p>${on()?`<button class="fb" aria-label="공부 친구 바꾸기" title="공부 친구 바꾸기">${pic(wear())}</button>`:''}</div>${d?`<button class="p bw" id="bd">오늘 복습할 부수 ${d}개</button>`:''}
+  ${[1,2,3].map(n=>`<button class="bst b${n}" data-n="${n}"><b>${SETS[n]} 30개</b><small>${['','급수를 시작하기 전에 먼저 익혀요','급수 공부와 함께 익혀요','여기까지 익히면 충분해요'][n]}</small><span>${seen(n)} / 30</span><progress max="30" value="${seen(n)}"></progress></button>`).join('')}
+  <div class="row" style="margin-top:12px"><button class="p" id="bc">${p?'이어서 공부하기':'기초편 시작하기'}</button><button id="bl">부수 모두 보기</button><button id="b8">8급으로 가기</button></div>`;
+  if(d)$('#bd').onclick=()=>review('busu');app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{bset=+b.dataset.n;cur=null;draw();scrollTo(0,0)});
+  $('#bc').onclick=()=>{bset=at;cur=null;draw();scrollTo(0,0)};$('#bl').onclick=()=>location.hash='list';$('#b8').onclick=()=>toLevel('g8');if(on())app.querySelector('.fb').onclick=()=>pickPal();return}
+ const S0=seq();if(!S0.includes(cur)){let p;try{p=localStorage.getItem(PK())}catch{}cur=S0.includes(p)?p:S0.find(c=>!st.c[c])||S0[0]}
+ const h=by[cur],S=S0,i=S.indexOf(cur),z={...h,c:h.v};if(!rev)try{localStorage.setItem(PK(),cur)}catch{}
+ app.innerHTML=`<div class="row pickset"><button id="bk0">‹ 부수 첫 화면</button><span>${rev?'복습':SETS[h.g3]}</span></div>
+ <div id="study"><div class="plate"><div class="pi"><span>부수</span><span id="sn">${h.s}획</span></div><div class="ev">${h.e?`<span class="em" aria-hidden="true">${h.e}</span><b>→</b>`:''}${glyph(z)}</div><p class="hun">${hun(h)}</p><button id="pl">획순 보기</button></div>
+ <div><div class="say"><p class="mn">${h.m}</p>${on()?`<button class="fb" aria-label="공부 친구 바꾸기" title="공부 친구 바꾸기">${pic(wear())}</button>`:''}</div>${forms(h)}
+ <h3>이 부수가 든 글자 <span class="s">(2급까지 ${h.cnt}자)</span></h3>${exs(h)}</div></div>
+ ${foot(h,i,S)}`;
+ wire(z);$('#bk0').onclick=()=>{rev=cur=null;bset=0;draw();scrollTo(0,0)}}
+const setDone=()=>{const n=bset;tell(SETS[n]+' 30개를 다 봤어요','퀴즈로 확인해 볼까요?',[['부수 퀴즈 풀기',()=>{quiz=null;location.hash='quiz'}],n<3?[SETS[n+1]+' 이어서 하기',()=>toBusu(n+1)]:['부수 첫 화면으로',()=>toBusu(0)],['8급으로 가기',()=>toLevel('g8')]],'joy')};
+function busuList(){const cl=h=>!st.c[h.c]?'':st.c[h.c].b>=3?'b2':'b1';
+ app.innerHTML=[1,2,3].map(n=>`<h2>${SETS[n]}</h2><div class="grid">${H.filter(h=>h.g3===n).map(h=>`<button class="${cl(h)}" data-c="${h.c}"><span class="hj">${h.v}</span><small>${hun(h)}</small></button>`).join('')}</div>`).join('')+`<h2>찾아보기</h2><p>자주 나오지 않는 부수입니다. 외우지 않아도 되고, 궁금할 때 눌러 보세요.</p><div class="grid">${BD.o.map(h=>`<button data-v="${h.v}"><span class="hj">${h.v}</span><small>${h.h}</small></button>`).join('')}</div>`;
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cur=b.dataset.c;bset=by[cur].g3;rev=null;try{localStorage.setItem(PK(),cur)}catch{}location.hash='study'});app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>sheet(b.dataset.v))}
+// radicals whose meanings or shapes are too close to stand side by side as answers
+const NEAR=['辵彳走足止行','宀广尸門穴囗口','隹鳥羽','手又寸攴','目見','土田山石阜邑','艸竹木禾米','口言曰欠食','肉歹疒月','人儿女子大','刀斤戈','日月夕白曰','水冫雨','貝玉金','衣巾糸','皿酉','馬犬牛虫','一二十八','乙卩','亠入'],far=(a,b)=>a!==b&&!NEAR.some(s=>s.includes(a)&&s.includes(b));
+function busuQs(only){const s=bset||1,base=only?only.map(c=>by[c]):[...new Set([...mix(H.filter(h=>st.c[h.c])).sort((a,b)=>st.c[b.c].w-st.c[a.c].w).slice(0,8),...mix(H.filter(h=>h.g3===s))])].slice(0,10);
+ return mix(base).map((h,i)=>{const o=mix(H.filter(x=>far(x.v,h.v)&&x.g3<=Math.max(s,h.g3))),nm=h.v+' '+hun(h)+': '+h.m,k=i%3===0&&h.k&&h.z?'bm':i%3===2?'br':'bn';
+  if(k==='bm'){const e=mix(h.x.slice(0,h.z))[0];return{k,c:h.c,x:e[0],t:'붉은 부수를 보고 짐작해 보세요. 무엇과 관련이 있을까요?',a:h.k,o:mix([h.k,...[...new Set(o.filter(x=>x.k&&x.k!==h.k).map(x=>x.k))].slice(0,3)]),n:e[0]+' '+e[1]+'<br>'+nm}}
+  if(k==='br'){const e=mix(h.x)[0];return{k,c:h.c,x:e[0],t:'붉게 칠한 부분은 어떤 부수일까요?',a:h.v,o:mix([h.v,...o.slice(0,3).map(x=>x.v)]),n:e[0]+' '+e[1]+'<br>'+nm}}
+  return{k,c:h.c,x:h.f.length&&!'阜邑肉玉'.includes(h.v)?h.f[0][0]:h.v,t:'이 부수의 이름을 고르세요.',a:hun(h),o:mix([hun(h),...o.slice(0,3).map(hun)]),n:nm}})}
+const hint=()=>{try{if(localStorage.getItem('hanja-busu-hi'))return;localStorage.setItem('hanja-busu-hi','1')}catch{return}tell('부수부터 배워 볼까요?','부수는 한자를 이루는 조각입니다. 먼저 익히면 처음 보는 글자도 뜻을 짐작할 수 있습니다. 위쪽 급수 고르기의 맨 위에서 언제든 열 수 있습니다.',[['부수 기초편 시작하기',()=>toBusu(1)],['나중에 하기']],'ok')};
+const start=()=>{greet();if(!$('#tell').open&&L!==BS)hint()};
+function list(){if(L===BS)return busuList();""")
+r("function newQuiz(only){","function newQuiz(only){if(L===BS){quiz={i:0,q:busuQs(only)};return}")
+r("const ask=q=>{const h=by[q.c];return ","const ask=q=>{const h=by[q.c];return q.k==='bm'||q.k==='br'?`<div class=\"bq\" role=\"img\" aria-label=\"${q.x}\">${mini(...BX[q.x])}</div>`:q.k==='bn'?`<p class=\"ask\"><span class=\"hj big\">${q.x}</span></p>`:")
+r("['read','mean','stroke'].includes(q.k)","['read','mean','stroke','bm','bn'].includes(q.k)")
+r("sel=`<label class=\"row\">문제 종류","sel=L===BS?'<i id=\"mode\"></i>':`<label class=\"row\">문제 종류")
+r("[...new Set(bad.map(q=>q.c))].join(' ')","[...new Set(bad.map(q=>by[q.c].v||q.c))].join(' ')")
+r("function examV(){\n","function examV(){if(L===BS){app.innerHTML='<h2>부수는 퀴즈로 확인해요</h2><p>모의시험은 급수마다 있습니다. 위쪽에서 급수를 고르면 볼 수 있습니다.</p><button class=\"p\" id=\"go\">부수 퀴즈 풀기</button>';$('#go').onclick=()=>location.hash='quiz';return}\n")
+r("const goal=()=>{","const goal=()=>{if(L===BS){const n=[1,2,3].reduce((a,k)=>a+seen(k),0);return`<p>부수 90개 가운데 ${n}개를 봤어요</p><progress max=\"90\" value=\"${n}\"></progress>`}")
+r("const a=LV.map(l=>{let n=0;try{n=Object","const a=[BS,...LV].map(l=>{let n=0;try{n=Object")
+r("async function level(id){\n","async function level(id){\n if(id==='busu'){await busuData();L=BS;H=ALL=BD.p;$('#lv').value='busu';try{localStorage.setItem('hanja-level','busu')}catch{}return}\n")
+r("$('#lv').innerHTML=LV.map(","$('#lv').innerHTML='<option value=\"busu\">부수</option>'+LV.map(")
+r("await level(v);quiz=exam=cur=rev=null;","await level(v);quiz=exam=cur=rev=null;bset=0;")
+r("PAL?greet():pickPal(greet);","PAL?start():pickPal(start);")
+r('<span>부수 <span class="hj">${h.r}</span></span>','<button id="br" aria-label="부수 ${h.r} 설명 보기">부수 <span class="hj">${h.r}</span></button>')
+r('<dialog id="pick"','<dialog id="bs"></dialog><dialog id="pick"')
+s=s.replace("</style>",""".plate #br{pointer-events:auto;min-height:40px;margin:-8px 0 0 -8px;padding:0 8px;font-size:15px;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:4px}
+.ev{display:flex;align-items:center;justify-content:center;gap:8px}.ev #gl{flex:none;width:min(150px,35vw,29vh)!important;height:auto!important;margin:0}.em{font-size:clamp(36px,min(12vw,15vh),72px);line-height:1.1}@media(max-width:900px),(max-height:500px){.ev{padding-right:56px}}@media(max-height:520px){.ev{padding-right:68px;gap:5px}.ev .em{font-size:38px}}.plate:has(.ev) .hun{margin-top:6px}.ev b,.fm b{font-size:24px}
+.fm{display:flex;align-items:center;gap:12px;margin:10px 0;padding:4px 14px;border:1px solid var(--line);border-radius:14px}.fm .hj{font-size:40px;line-height:1.3}.fm p{margin:0}.rd{color:var(--redt)}
+.ex{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.ex div{border:1px solid var(--line);border-radius:12px;padding:6px 2px;text-align:center}.ex svg{display:block;width:min(56px,90%);margin:auto}.ex .hj{display:block;font-size:36px;line-height:1.5}.ex small{display:block;font-size:13px;line-height:1.25}.bq svg{display:block;width:150px;margin:4px 0 12px}
+.bst{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;margin-top:10px;padding:12px 16px;text-align:left;border-radius:18px;align-items:center}.bst b{font-size:22px}.bst small{grid-row:2}.bst span{grid-row:1/3;grid-column:2;font-size:19px}.bst progress{grid-column:1/-1;margin:8px 0 0}.bw{width:100%;margin-top:12px}[data-pal] .b1{background:#a8e0d1}[data-pal] .b2{background:#bfe3f5}[data-pal] .b3{background:#f9d27a}[data-pal] :is(.bst b,.bst span){font-family:"Hanja Round","IBM Plex Sans KR",sans-serif;font-weight:400}
+#bs{width:min(560px,100vw);max-width:none;max-height:85vh;overflow:auto;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink)}#bs::backdrop{background:#0008}#bs h2{font-size:26px;margin:0 0 4px}#bs h3{margin:12px 0 6px}#bs>.p{width:100%;margin-top:14px}.bh{display:flex;gap:16px;align-items:center}.bh>svg,.bh>.hj{flex:none;width:92px;font-size:80px;line-height:1.1}.bh p{margin:0}
+@media(prefers-reduced-motion:no-preference){#bs[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(60px);opacity:.3}}}
 </style>""",1)
 import shutil,pathlib
 shutil.rmtree('../site/pal',ignore_errors=True);shutil.copytree('../pal/img','../site/pal')
