@@ -18,7 +18,7 @@ await p.click('#my button >> nth=0');await p.waitForSelector('.fb img');const id
 for(const[r,k]of[[2,2],[1,1],[0,3]]){await p.click(`[data-r="${r}"]`);const h=await hue('#pop img');ck('reaction '+r,h===k,h)}
 await p.waitForTimeout(300);const r0=await rec();
 await p.reload();await p.waitForSelector('.fb img');ck('stays after reload',await hue('.fb img')===0&&await pal()===id&&!await p.$eval('#pick',d=>d.open)&&await rec()===r0);
-await p.waitForSelector('#tell[open]');await p.click('#tell [data-l]');await p.click('[data-r="2"]');await p.waitForSelector('#tell .wk');const e=await p.textContent('#tell');ck('stamp and goal',await hue('#tell>img')===6&&/새로운 모습까지 50자/.test(e),e);await shot('end');await p.click('#tell>button');
+await p.waitForSelector('#tell[open]');ck('review window: main picture',await hue('#tell>img')===0&&/오늘의 복습/.test(await p.textContent('#tell')));await shot('review');await p.click('#tell [data-l]');await p.click('[data-r="2"]');await p.waitForSelector('#tell .wk');const e=await p.textContent('#tell');ck('stamp and goal',await hue('#tell>img')===6&&/새로운 모습까지 50자/.test(e),e);await shot('end');await p.click('#tell>button');
 await p.evaluate(async()=>{const a=await(await fetch('g8.json')).json();localStorage.setItem('hanja-g8-v1',JSON.stringify({c:Object.fromEntries(a.map(h=>[h.c,{b:3,d:99999,t:1,f:1,w:0}])),x:[]}))});await p.reload();await p.waitForSelector('.fb img');ck('level done pose',await hue('.fb img')===5);
 await p.selectOption('#lv','g72');await p.waitForFunction(()=>!document.querySelector('#lv').disabled);ck('50 known pose',await hue('.fb img')===4);
 if(await p.$eval('#tell',d=>d.open))await p.click('#tell>button >> nth=-1');
